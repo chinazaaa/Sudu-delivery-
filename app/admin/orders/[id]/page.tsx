@@ -29,6 +29,7 @@ import { tripGoingOn } from "@/lib/parcel-jobs";
 import { naira, shareRef } from "@/lib/money";
 import { formatPhone } from "@/lib/phone";
 import { whatsappTo } from "@/lib/messages";
+import { correctPhone } from "../../phone-actions";
 import {
   addParcelPhoto,
   setBatchStage,
@@ -387,6 +388,32 @@ async function orderPage(id: string, said: string) {
           WhatsApp
         </a>
       </div>
+
+      {/* Wrong number on the order: put the right one in and everything of
+          theirs moves to it. */}
+      <details className="card mb-3 p-3.5">
+        <summary className="cursor-pointer text-sm font-bold">Wrong number? Fix it</summary>
+        <form action={correctPhone} className="mt-3 flex items-end gap-2">
+          <input type="hidden" name="from" value={order.customer_phone} />
+          <input type="hidden" name="back" value={`/admin/orders/${order.id}`} />
+          <div className="min-w-0 flex-1">
+            <label className="label" htmlFor="right-number">
+              Their right number
+            </label>
+            <input
+              id="right-number"
+              name="to"
+              inputMode="tel"
+              required
+              placeholder="0913 465 5163"
+              className="field py-2 text-sm"
+            />
+          </div>
+          <ActionButton className="btn-primary px-4 py-2 text-sm" busy="Moving…" done="Moved ✓">
+            Move it
+          </ActionButton>
+        </form>
+      </details>
 
       {/*
        * The phone board's one card where the desk board has four tiles: the
