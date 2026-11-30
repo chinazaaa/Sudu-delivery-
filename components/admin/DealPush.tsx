@@ -447,6 +447,13 @@ export default function DealPush({
             ))}
           </div>
 
+          {who === "everyone" && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="skip_ordered" defaultChecked />
+              Leave out people who have already ordered
+            </label>
+          )}
+
           {who === "picked" && (
             <div className="soft p-3">
               {/* Only worth drawing once the list is long enough to look

@@ -5150,8 +5150,14 @@ export async function sendDealPush(
     return { error: "Tick at least one person, or send it to everybody.", sent: null };
   }
 
+  // Whoever already has an order coming is left out unless the box is
+  // unticked: they do not need telling to order.
+  const leaveOut =
+    form.get("skip_ordered") === "on"
+      ? await (await import("@/lib/push")).phonesWithOrders()
+      : [];
   const result = everyone
-    ? await pushDeal({ title, body, path })
+    ? await pushDeal({ title, body, path }, leaveOut)
     : await pushDealTo(picked, { title, body, path });
   if (result.of === 0) {
     return {
@@ -7056,10 +7062,15 @@ export async function tellEveryoneRun(form: FormData): Promise<void> {
     .select("id");
   if ((claimed ?? []).length === 0) redirect(`/admin/batch/${id}?told=already`);
 
-  const sent = await pushDeal({
-    title: "We are going out",
-    body,
-    path: "/",
-  });
+  // Not to the people already on this delivery: they know it is going.
+  const onIt = await (await import("@/lib/push")).phonesWithOrders(id);
+  const sent = await pushDeal(
+    {
+      title: "We are going out",
+      body,
+      path: "/",
+    },
+    onIt
+  );
   redirect(`/admin/batch/${id}?told=${sent.sent}`);
 }

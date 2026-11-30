@@ -115,13 +115,45 @@ export async function pushToPhone(phone: string, message: PushMessage): Promise<
  * the conversation, and it only ever goes to phones that have left the switch
  * on. A campaign that ignored the switch would be the last one they read.
  */
-export async function pushDeal(message: PushMessage): Promise<{ sent: number; of: number }> {
+export async function pushDeal(
+  message: PushMessage,
+  /** Numbers to leave out, such as people who have already ordered. */
+  skip: string[] = []
+): Promise<{ sent: number; of: number }> {
   try {
-    const { data } = await db().from("push_devices").select("token").eq("deals", true);
-    const tokens = ((data ?? []) as { token: string }[]).map((row) => row.token);
+    const { data } = await db().from("push_devices").select("token, phone").eq("deals", true);
+    const left = new Set(skip.map((one) => one.trim()).filter(Boolean));
+    const tokens = ((data ?? []) as { token: string; phone: string | null }[])
+      .filter((row) => !left.has((row.phone ?? "").trim()))
+      .map((row) => row.token);
     return { sent: await pushTo(tokens, message), of: tokens.length };
   } catch {
     return { sent: 0, of: 0 };
+  }
+}
+
+/**
+ * Everybody who has an order that is still to come: placed and not cancelled,
+ * on a delivery that has not gone yet. Or, given a delivery, only the people
+ * on that one. These already know, and a message telling them to order is
+ * noise.
+ */
+export async function phonesWithOrders(batchId?: string): Promise<string[]> {
+  try {
+    let query = db()
+      .from("orders")
+      .select("customer_phone, batches!inner(run_date)")
+      .neq("status", "cancelled");
+    if (batchId) query = query.eq("batch_id", batchId);
+    else query = query.gte("batches.run_date", new Date().toISOString().slice(0, 10));
+    const { data } = await query;
+    return [
+      ...new Set(
+        ((data ?? []) as { customer_phone: string }[]).map((row) => row.customer_phone)
+      ),
+    ];
+  } catch {
+    return [];
   }
 }
 
