@@ -249,6 +249,36 @@ export default async function CartsPage({
       },
     ])
   );
+  /*
+   * Carts filled before baskets were kept have no lines, only a sentence like
+   * "1x Dodo Flatbread Chicken". The kitchen is found by matching those names
+   * to the menu, so it is still on the card.
+   */
+  const sentenceNames = (summary: string): string[] =>
+    String(summary ?? "")
+      .split(/,\s*(?=\d+x )/)
+      .map((part) => part.replace(/^\d+x\s+/, "").trim())
+      .filter((part) => part !== "");
+  const oldNames = [
+    ...new Set(unhandled.filter((cart) => !cart.lines).flatMap((cart) => sentenceNames(cart.summary))),
+  ];
+  const { data: oldRows } = oldNames.length
+    ? await db().from("menu_items").select("name, restaurants(name)").in("name", oldNames)
+    : { data: [] };
+  const shopOfName = new Map<string, string[]>();
+  for (const row of (oldRows ?? []) as unknown as {
+    name: string;
+    restaurants: { name?: string } | { name?: string }[] | null;
+  }[]) {
+    const shop = Array.isArray(row.restaurants) ? row.restaurants[0]?.name : row.restaurants?.name;
+    if (!shop) continue;
+    shopOfName.set(row.name, [...new Set([...(shopOfName.get(row.name) ?? []), shop])]);
+  }
+  const shopsOf = (cart: SavedCart): string[] =>
+    cart.lines
+      ? [...new Set(basketOf(cart).map((line) => line.shop).filter((name) => name !== ""))]
+      : [...new Set(sentenceNames(cart.summary).flatMap((name) => shopOfName.get(name) ?? []))];
+
   const basketOf = (cart: SavedCart) =>
     !cart.lines
       ? []
@@ -506,21 +536,19 @@ export default async function CartsPage({
                   )}
                   {agoLabel(cart.updated_at)}
                   {cart.hostel && ` · ${cart.hostel}`}
-                  {/* Which kitchen it is from, so there is no opening the
-                      cart to find out whose food somebody left. */}
-                  {(() => {
-                    const shops = [
-                      ...new Set(basketOf(cart).map((line) => line.shop).filter((name) => name !== "")),
-                    ];
-                    return shops.length > 0 ? (
-                      <span className="font-semibold text-ink"> · {shops.join(" + ")}</span>
-                    ) : null;
-                  })()}{" "}
+                  {" "}
                   · {cart.items} item
                   {cart.items === 1 ? "" : "s"} · {cart.summary}
                 </p>
 
-                <div className="mt-2.5 flex items-center gap-2">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  {/* Which kitchen it is from, as a pill, so there is no opening
+                      the cart to find out whose food somebody left. */}
+                  {shopsOf(cart).map((shop) => (
+                    <span key={shop} className="tag bg-ink text-white">
+                      {shop}
+                    </span>
+                  ))}
                   {cut === "bought" ? (
                     <span className="tag bg-mint-tint text-mint">
                       chased, then bought
