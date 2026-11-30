@@ -296,9 +296,9 @@ export default async function CartsPage({
       cart.phone,
       stillGoing(cart)
         ? `Hi ${cart.name || "there"}, you had ${cart.summary} in your Sudu cart ` +
-            `(${naira(cart.value)}). Still want it? The run is going.`
+            `(${naira(cart.value)}). Still want it? The delivery is going out soon.`
         : `Hi ${cart.name || "there"}, you had ${cart.summary} in your Sudu cart ` +
-            `(${naira(cart.value)}). That run has gone, but I can put you on the ` +
+            `(${naira(cart.value)}). That delivery has gone, but I can put you on the ` +
             `next one. Want me to?`
     );
 
@@ -351,8 +351,8 @@ export default async function CartsPage({
         <p className="mt-0.5 text-[13px] opacity-80">
           {unhandled.length} cart{unhandled.length === 1 ? "" : "s"} ·{" "}
           {open.length === 0
-            ? "every run they were on has closed"
-            : `${open.length} can still make today's run`}
+            ? "every delivery they were on has closed"
+            : `${open.length} can still make today's delivery`}
         </p>
       </div>
 
@@ -462,7 +462,7 @@ export default async function CartsPage({
             : cut === "bought"
               ? "No cart that was chased has come good yet. Only the ones somebody was told about count here: a basket that went from browse to checkout was never abandoned, and that is an order rather than a rescue."
             : cut === "run-closed"
-              ? "Nothing waiting on a run that has gone."
+              ? "Nothing waiting on a delivery that has gone."
               : "Nothing left behind. Every cart with a number on it became an order."}
         </p>
       ) : (
@@ -534,7 +534,7 @@ export default async function CartsPage({
                       still open
                     </span>
                   ) : (
-                    <span className="tag bg-wash text-ink">run closed</span>
+                    <span className="tag bg-wash text-ink">delivery closed</span>
                   )}
                   {/* Why this number will not be on the open list again,
                       said on the card that took it off. Somebody looking for
@@ -599,7 +599,7 @@ export default async function CartsPage({
                         rel="noopener noreferrer"
                         className="btn-admin-go min-h-[46px] flex-[1.5] px-3"
                       >
-                        {going ? "Nudge on WhatsApp" : "Offer the next run"}
+                        {going ? "Nudge on WhatsApp" : "Offer the next delivery"}
                       </a>
                       <a
                         href={`tel:${cart.phone}`}
