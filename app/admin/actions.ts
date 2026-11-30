@@ -7037,7 +7037,17 @@ export async function tellEveryoneRun(form: FormData): Promise<void> {
     names.length < 2
       ? (names[0] ?? "Sangotedo")
       : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  const day = batch.run_date === today() ? "today" : "on " + new Date(batch.run_date + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+  // Today and tomorrow are said as words: "on Tuesday" read as a date to
+  // work out, and the evening before it is simply "tomorrow".
+  const tomorrow = new Date(new Date(today() + "T12:00:00Z").getTime() + 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const day =
+    batch.run_date === today()
+      ? "today"
+      : batch.run_date === tomorrow
+        ? "tomorrow"
+        : "on " + new Date(batch.run_date + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
 
   const body =
     names.length > 1
