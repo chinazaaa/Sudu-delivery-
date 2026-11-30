@@ -2,7 +2,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import Figure from "@/components/admin/Figure";
 import DealPush from "@/components/admin/DealPush";
 import { menuView } from "@/lib/menu";
-import { dealAudience, dealPeople } from "@/lib/push";
+import { dealAudience, dealPeople, phonesWithOrders } from "@/lib/push";
 import { liveOccasions } from "@/lib/boxes";
 import { listCheckoutLinks } from "@/lib/checkout-links";
 import { dealsOn } from "@/lib/deals";
@@ -33,12 +33,13 @@ export const dynamic = "force-dynamic";
  * way to take it back is to send another one.
  */
 export default async function NotificationsPage() {
-  const [menu, audience, people, occasions, links, settings, sends, saleOn] = await Promise.all([
+  const [menu, audience, people, ordered, occasions, links, settings, sends, saleOn] = await Promise.all([
     menuView(),
     dealAudience(),
     // Everybody who could be picked by name, for a notification that is
     // not for the whole shop.
     dealPeople(),
+    phonesWithOrders(),
     liveOccasions(),
     listCheckoutLinks().catch(() => []),
     safeSettings(),
@@ -85,6 +86,7 @@ export default async function NotificationsPage() {
             deals={saleOn}
             audience={audience}
             people={people}
+            ordered={ordered}
             lastSent={lastSentLine(latest ? latest.sent_at : null)}
           />
         </div>

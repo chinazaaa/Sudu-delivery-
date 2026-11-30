@@ -58,6 +58,7 @@ export default function DealPush({
   deals = false,
   audience,
   people = [],
+  ordered = [],
   lastSent = "",
 }: {
   restaurants: Restaurant[];
@@ -74,6 +75,8 @@ export default function DealPush({
   /** How many phones this would reach, so the button can say what pressing
    *  it does rather than "Send it". */
   audience?: number;
+  /** Numbers with an order still to come, who are left out when ticked. */
+  ordered?: string[];
   /** Everybody who could be picked by name, for the times this is not for
    *  the whole shop. */
   people?: {
@@ -133,7 +136,11 @@ export default function DealPush({
             one.name.toLowerCase().includes(looking) ||
             one.phone.includes(looking)
         );
-  const going = who === "picked" ? ticked.length : (audience ?? 0);
+  const [skip, setSkip] = useState(true);
+  const leaving = people.filter((one) => ordered.includes(one.phone)).length;
+  const everybody =
+    audience === undefined ? undefined : Math.max(0, audience - (skip ? leaving : 0));
+  const going = who === "picked" ? ticked.length : (everybody ?? 0);
 
   /*
    * Emptying the boxes once something has gone.
@@ -222,9 +229,9 @@ export default function DealPush({
       ? ticked.length === 0
         ? "Pick who it goes to"
         : `Send to ${ticked.length} ${ticked.length === 1 ? "person" : "people"}`
-      : audience === undefined
+      : everybody === undefined
         ? "Send it"
-        : `Send to ${audience} phone${audience === 1 ? "" : "s"}`;
+        : `Send to ${everybody} phone${everybody === 1 ? "" : "s"}`;
 
   return (
     <form action={action} className="space-y-3.5">
@@ -429,7 +436,7 @@ export default function DealPush({
           <div className="flex gap-2">
             {(
               [
-                ["everyone", `Everybody · ${audience ?? people.length}`],
+                ["everyone", `Everybody · ${everybody ?? people.length}`],
                 ["picked", "Pick who"],
               ] as const
             ).map(([value, label]) => (
@@ -449,8 +456,13 @@ export default function DealPush({
 
           {who === "everyone" && (
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="skip_ordered" defaultChecked />
-              Leave out people who have already ordered
+              <input
+                type="checkbox"
+                name="skip_ordered"
+                checked={skip}
+                onChange={(event) => setSkip(event.target.checked)}
+              />
+              Leave out people who have already ordered ({leaving})
             </label>
           )}
 
