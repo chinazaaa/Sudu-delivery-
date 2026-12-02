@@ -239,6 +239,7 @@ export default async function PromoterPage() {
 
         {/* Their link and what it earns, in one card: the link to share, and
             the two numbers it pays. Short, because nobody reads more. */}
+        {earnings.active && (
         <section className="card mt-3.5 border-volt-line bg-brand-tint">
           <p className="ticket text-brand-dark">Your link</p>
           <p className="mb-1.5 break-all font-mono text-[17px] font-semibold sm:text-[21px]">
@@ -276,10 +277,11 @@ export default async function PromoterPage() {
               rel="noopener noreferrer"
               className={`btn-admin ${MID} flex-1 sm:flex-none`}
             >
-              Share on WhatsApp
+              WhatsApp
             </a>
           </div>
         </section>
+        )}
 
         {earnings.runs.length === 0 ? (
           <p className="card mt-3.5 text-sm text-muted">
