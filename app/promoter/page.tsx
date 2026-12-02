@@ -184,9 +184,6 @@ export default async function PromoterPage() {
         <h1 className="font-display text-[34px] font-black uppercase leading-[0.95] sm:text-[46px]">
           Hello {firstName(earnings.name)}
         </h1>
-        <p className="hint mt-0.5">
-          Everything people you brought have ordered, and what you have been paid.
-        </p>
 
         {!earnings.active && (
           <section className="card mt-3.5 space-y-2 border-2 border-ink">
@@ -245,25 +242,30 @@ export default async function PromoterPage() {
           </p>
         </section>
 
-        {/* Their own front door, at the top where they will see it, because
-            the whole reason it exists is that people forget to pick a name out
-            of a dropdown at the end of a form. Share the link instead and
-            nobody has to remember anything. */}
+        {/* Their link and what it earns, in one card: the link to share, and
+            the two numbers it pays. Short, because nobody reads more. */}
         <section className="card mt-3.5 border-volt-line bg-brand-tint">
           <p className="ticket text-brand-dark">Your link</p>
           <p className="mb-1.5 break-all font-mono text-[17px] font-semibold sm:text-[21px]">
             {link.replace(/^https?:\/\//, "")}
           </p>
           {perk && (
-            <p className="mb-1.5 text-sm font-semibold text-brand-dark">
-              Anybody who opens it gets {perk.line}.
+            <p className="mb-2 text-sm font-semibold text-brand-dark">
+              They get {perk.line}.
             </p>
           )}
-          <p className="mb-3 text-sm leading-relaxed">
-            Share this instead of sudu.store. Anyone who orders after opening it
-            counts for you, with your name already at the checkout, so nobody has
-            to remember to pick it. You earn the same either way.
-          </p>
+          <div className="mb-3 flex gap-2">
+            <div className="flex-1 rounded-2xl bg-white/70 px-3 py-2">
+              <p className="font-mono text-[17px] font-semibold">{naira(earnings.rate)}</p>
+              <p className="hint">per order</p>
+            </div>
+            <div className="flex-1 rounded-2xl bg-white/70 px-3 py-2">
+              <p className="font-mono text-[17px] font-semibold text-brand-dark">
+                {naira(earnings.boxRate)}
+              </p>
+              <p className="hint">per box</p>
+            </div>
+          </div>
           <div className="flex flex-wrap gap-2">
             <CopyText
               value={link}
@@ -271,9 +273,6 @@ export default async function PromoterPage() {
               look="btn-admin-go"
               className={`${MID} flex-1 sm:flex-none`}
             />
-            {/* Pasting it into a chat is what actually happens to this link,
-                so the page does the pasting. No number in the address: it
-                opens WhatsApp and asks who to send it to. */}
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
                 `Order from Sudu through my link and I get credited for it: ${link}`
@@ -287,41 +286,9 @@ export default async function PromoterPage() {
           </div>
         </section>
 
-        {/* What they earn, said as two numbers rather than a clause in a
-            sentence. A promoter who cannot tell you their own rate has not
-            been told it. */}
-        <section className="card mt-3.5">
-          <h2 className={PANEL}>What you earn</h2>
-          <div className="mt-2 flex items-baseline gap-3 border-t-[1.5px] border-rule py-2.5">
-            <span className="flex-1">
-              <strong className="text-[14.5px]">Food, skincare, pharmacy, parcels</strong>
-              <span className="hint block">Including when they order together</span>
-            </span>
-            <span className="shrink-0 font-mono font-semibold">
-              {naira(earnings.rate)}
-            </span>
-          </div>
-          <div className="flex items-baseline gap-3 border-t-[1.5px] border-rule py-2.5">
-            <span className="flex-1">
-              <strong className="text-[14.5px]">Any packed box</strong>
-              <span className="hint block">
-                Care packages, hostel packs, gifts, food boxes
-              </span>
-            </span>
-            <span className="shrink-0 font-mono font-semibold text-brand-dark">
-              {naira(earnings.boxRate)}
-            </span>
-          </div>
-          <p className="hint mt-2 leading-relaxed">
-            Per order, every time they order, for as long as they keep ordering. It
-            counts the moment they pay.
-          </p>
-        </section>
-
         {earnings.runs.length === 0 ? (
           <p className="card mt-3.5 text-sm text-muted">
-            Nothing yet. Every order a customer pays for counts for you, so this
-            fills up as the next delivery does.
+            Nothing yet. Paid orders show up here.
           </p>
         ) : (
           <section className="card mt-3.5">
@@ -351,8 +318,7 @@ export default async function PromoterPage() {
               </details>
             )}
             <p className="hint mt-2 border-t-[1.5px] border-rule pt-2.5">
-              An order counts once it is paid for. Paid out means your money has
-              been sent: tap <strong>It landed</strong> when it reaches your account.
+              Counts once paid. Tap <strong>It landed</strong> when money arrives.
             </p>
           </section>
         )}
@@ -360,10 +326,6 @@ export default async function PromoterPage() {
         {loosePayouts.length > 0 && (
           <section className="card mt-3.5">
             <h2 className={PANEL}>Other payments to you</h2>
-            <p className="hint mt-0.5">
-              Tap <strong>It landed</strong> when the money reaches your account.
-              Anything you have not confirmed stays open for us both.
-            </p>
             {loosePayouts.map((payout) => (
               <div
                 key={payout.id}
