@@ -190,13 +190,8 @@ export default async function PromoterPage() {
             <h2 className="font-display text-[22px] font-black uppercase leading-none">
               Your link is paused
             </h2>
-            <p className="text-sm leading-relaxed text-ink/75">
-              Your name is not at the checkout at the moment, and anybody
-              opening your link now orders without it counting to you.
-              Everything below is unaffected: the people you already brought
-              stay yours, they keep earning you{" "}
-              <strong>{naira(earnings.rate)}</strong> on every order they
-              place, and anything still to come is still owed to you.
+            <p className="text-sm font-semibold">
+              New orders from your link won&apos;t count right now. Your old ones still do.
             </p>
             {askAboutIt && (
               <a
