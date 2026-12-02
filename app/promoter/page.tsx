@@ -166,6 +166,14 @@ export default async function PromoterPage() {
   const counted = earnings.runs.reduce((all, run) => all + run.orders, 0);
   const standing = earnings.runs.slice(0, FEW);
   const folded = earnings.runs.slice(FEW);
+  // The money sent for each delivery sits on that delivery's row. Only a
+  // payment with no delivery on it needs a list of its own.
+  const payoutsFor = (batchId: string) =>
+    earnings.payouts.filter((payout) => payout.batch_id === batchId);
+  const onADelivery = new Set(earnings.runs.map((run) => run.batchId));
+  const loosePayouts = earnings.payouts.filter(
+    (payout) => !payout.batch_id || !onADelivery.has(payout.batch_id)
+  );
   const toChase = earnings.chase.length + earnings.carts.length;
 
   return (
@@ -324,7 +332,7 @@ export default async function PromoterPage() {
               </span>
             </div>
             {standing.map((run) => (
-              <RunRow key={run.batchId} run={run} />
+              <RunRow key={run.batchId} run={run} payouts={payoutsFor(run.batchId)} />
             ))}
             {folded.length > 0 && (
               /* The board puts the older runs behind one line, which is the
@@ -338,25 +346,25 @@ export default async function PromoterPage() {
                   <span className="hidden group-open:inline">Hide those ‹</span>
                 </summary>
                 {folded.map((run) => (
-                  <RunRow key={run.batchId} run={run} />
+                  <RunRow key={run.batchId} run={run} payouts={payoutsFor(run.batchId)} />
                 ))}
               </details>
             )}
             <p className="hint mt-2 border-t-[1.5px] border-rule pt-2.5">
               An order counts once it is paid for. Paid out means your money has
-              been sent.
+              been sent: tap <strong>It landed</strong> when it reaches your account.
             </p>
           </section>
         )}
 
-        {earnings.payouts.length > 0 && (
+        {loosePayouts.length > 0 && (
           <section className="card mt-3.5">
-            <h2 className={PANEL}>Paid out to you</h2>
+            <h2 className={PANEL}>Other payments to you</h2>
             <p className="hint mt-0.5">
               Tap <strong>It landed</strong> when the money reaches your account.
               Anything you have not confirmed stays open for us both.
             </p>
-            {earnings.payouts.map((payout) => (
+            {loosePayouts.map((payout) => (
               <div
                 key={payout.id}
                 className="flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-rule py-3"
@@ -617,7 +625,13 @@ export default async function PromoterPage() {
 }
 
 /** One run, in the shape the board draws: what it was, and what it paid. */
-function RunRow({ run }: { run: PromoterRun }) {
+function RunRow({
+  run,
+  payouts,
+}: {
+  run: PromoterRun;
+  payouts: { id: string; amount: number; confirmed_at: string | null }[];
+}) {
   return (
     <div className="flex items-start gap-3 border-t-[1.5px] border-rule py-3">
       <div className="min-w-0 flex-1">
@@ -652,6 +666,20 @@ function RunRow({ run }: { run: PromoterRun }) {
                 ? `${naira(run.paidOut)} of it paid out`
                 : "Not paid out yet"}
           </p>
+        )}
+        {/* The money sent for this delivery, with the tap that says it
+            arrived, so there is one list and not two saying the same thing. */}
+        {payouts.map((payout) =>
+          payout.confirmed_at ? (
+            <span key={payout.id} className="tag mt-1 bg-mint-tint text-mint">
+              you said it landed
+            </span>
+          ) : (
+            <form key={payout.id} action={confirmPayout} className="mt-1">
+              <input type="hidden" name="payout_id" value={payout.id} />
+              <SaveButton look="btn-admin-go btn-admin-sm">It landed</SaveButton>
+            </form>
+          )
         )}
       </div>
     </div>
