@@ -90,6 +90,8 @@ export default async function DealsPage({
       description: one.description,
       categoryId: one.categoryId,
       containerPct: one.containerPct,
+      onlyDays: one.onlyDays ?? "",
+      onlyOn: one.onlyOn ?? "",
       orderedCount: 0,
       groups: groups.get(one.id) ?? [],
     },

@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { db } from "./supabase";
 import { dealLeft, dealLive, dealOff, sellingNow, wasPrice } from "./deals";
+import { onlyDaysSaid } from "./only-days";
 import { aislesFrom, NOT_DINNER } from "./aisles";
 import { safeSettings } from "./settings";
 import { onTheMenu } from "./shelf";
@@ -48,6 +49,9 @@ export type Product = {
   /** How much of the car it takes. Carried so a card on this page can put
    *  the thing straight in the cart and have the fee come out right. */
   containerPct: number;
+  /** The days it can be ordered for, said out loud: "Thursdays". */
+  onlyDays?: string;
+  onlyOn?: string;
 };
 
 export type Browse = {
@@ -239,9 +243,11 @@ export async function browseProducts(
    * cannot be asked that from here.
    */
   if (options.deals) {
-    query = query
-      .gt("deal_price", 0)
-      .gt("deal_until", new Date().toISOString());
+    // A sale with an end date, or an item that is only for certain days: a
+    // Thursday deal is a deal the whole week, so it is listed all week.
+    query = query.or(
+      `and(deal_price.gt.0,deal_until.gt.${new Date().toISOString()}),only_days.neq.`
+    );
   }
 
   /*
@@ -318,7 +324,9 @@ export async function browseProducts(
   let rows = (data ?? []) as MenuItem[];
   let found = count ?? 0;
   if (options.deals) {
-    rows = rows.filter((one) => dealLive(one));
+    rows = rows.filter(
+      (one) => dealLive(one) || onlyDaysSaid((one as { only_days?: string }).only_days) !== ""
+    );
     if (!options.sort) {
       rows = [...rows].sort((a, b) => dealOff(b) - dealOff(a));
     }
@@ -344,6 +352,8 @@ export async function browseProducts(
         categoryId: one.category_id ?? null,
         category: names.get(one.category_id ?? "") ?? "",
         containerPct: pctOf(one),
+        onlyDays: onlyDaysSaid((one as { only_days?: string }).only_days),
+        onlyOn: (one as { only_days?: string }).only_days ?? "",
       };
     }),
     total: found,

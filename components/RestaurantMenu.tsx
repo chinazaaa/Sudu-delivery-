@@ -97,7 +97,20 @@ export default function RestaurantMenu({
     ? categories.filter((c) => c.top === top && c.sub && c.items.length > 0)
     : [];
 
+  // What is a deal here: on sale now, limited to certain days, or filed
+  // under a section with deals in its name. One tab beside "Anything" rather
+  // than a banner above the menu, so the menu is on the first screen.
+  const DEALS = "\u0000deals";
+  const dealItems = place.items.filter(
+    (one) =>
+      one.available &&
+      ((one.onlyDays ?? "") !== "" ||
+        (one.wasPrice ?? 0) > 0 ||
+        /deal|combo|offer/i.test(named.get(one.categoryId ?? "") ?? ""))
+  );
+
   const shown = (() => {
+    if (top === DEALS) return dealItems;
     if (top === null) return place.items;
     const matching = categories.filter(
       (c) => c.top === top && (sub === null || c.sub === sub)
@@ -136,27 +149,6 @@ export default function RestaurantMenu({
     <>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
-          {/* A deal that only runs on certain days, said first so nobody
-              has to hunt for it: what it is, what it costs, which days. */}
-          {place.items
-            .filter((one) => one.available && (one.onlyDays ?? "") !== "")
-            .map((one) => (
-              <button
-                key={one.id}
-                type="button"
-                onClick={() => setOpen(one)}
-                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-brand-tint px-4 py-3 text-left"
-              >
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-bold">{one.name}</span>
-                  <span className="block text-sm text-ink/75">{one.onlyDays} only</span>
-                </span>
-                <span className="shrink-0 font-display text-[24px] font-extrabold">
-                  {naira(one.price)}
-                </span>
-              </button>
-            ))}
-
           {/* Where a change of section scrolls back to. Sits above the
               sticky bar and carries the clearance for the site header, so
               the chips land under it rather than behind it. */}
@@ -221,6 +213,19 @@ export default function RestaurantMenu({
                     >
                       Anything
                     </button>
+                    {dealItems.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTop(DEALS);
+                          setSub(null);
+                          showTheList();
+                        }}
+                        className={`chip ${top === DEALS ? "chip-on" : "bg-transparent"}`}
+                      >
+                        Deals
+                      </button>
+                    )}
                     {tops.map((entry) => (
                       <button
                         key={entry.name}

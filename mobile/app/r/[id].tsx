@@ -114,8 +114,22 @@ export default function Restaurant() {
     return nextArrival(runs, shop?.sameDay?.slots ?? [], lagosToday())?.said ?? "";
   }, [shop]);
 
+  // What is a deal here: limited to certain days, or filed under a section
+  // with deals in its name. One tab beside All, so the menu stays on the
+  // first screen.
+  const dealItems = useMemo(() => {
+    if (!place) return [];
+    const names = new Map(place.categories.map((one) => [one.id, one.name]));
+    return shown.filter(
+      (one) =>
+        one.available &&
+        ((one.onlyDays ?? "") !== "" || /deal|combo|offer/i.test(names.get(one.categoryId ?? "") ?? ""))
+    );
+  }, [place, shown]);
+
   const sections = useMemo(() => {
     if (!place) return [];
+    if (tab === "__deals") return dealItems.length > 0 ? [{ name: "Deals", items: dealItems }] : [];
     const only = place.categories.filter((category) => tab === "" || category.id === tab);
     const named = only
       .map((category) => ({
@@ -129,7 +143,7 @@ export default function Restaurant() {
     const known = new Set(place.categories.map((category) => category.id));
     const rest = shown.filter((one) => one.categoryId === null || !known.has(one.categoryId));
     return rest.length > 0 ? [...named, { name: "More", items: rest }] : named;
-  }, [place, shown, tab]);
+  }, [place, shown, tab, dealItems]);
 
   if (!place) {
     if (!looked) return <ActivityIndicator color={T.brand} style={{ marginTop: 40 }} />;
@@ -237,7 +251,7 @@ export default function Restaurant() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 18, paddingVertical: 2 }}
           >
-            {[{ id: "", name: "All" }, ...place.categories].map((category) => {
+            {[{ id: "", name: "All" }, ...(dealItems.length > 0 ? [{ id: "__deals", name: "Deals" }] : []), ...place.categories].map((category) => {
               const on = tab === category.id;
               return (
                 <Pressable
@@ -272,35 +286,6 @@ export default function Restaurant() {
             Nothing on this menu matches that.
           </Text>
         )}
-
-        {/* A deal that only runs on certain days, said first. */}
-        {place.items
-          .filter((one) => one.available && (one.onlyDays ?? "") !== "")
-          .map((one) => (
-            <Pressable
-              key={one.id}
-              onPress={() => setOpen(one)}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-                borderWidth: 2,
-                borderColor: T.ink,
-                borderRadius: 16,
-                backgroundColor: T.tint,
-                paddingHorizontal: 14,
-                paddingVertical: 12,
-                marginTop: 6,
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: F.bodyBold, fontSize: 15, color: T.ink }}>{one.name}</Text>
-                <Text style={{ fontSize: 13, color: T.muted }}>{one.onlyDays} only</Text>
-              </View>
-              <Display size={22}>{naira(one.price)}</Display>
-            </Pressable>
-          ))}
 
         {sections.map((section) => (
           <View key={section.name} style={{ gap: 10, marginTop: 6 }}>

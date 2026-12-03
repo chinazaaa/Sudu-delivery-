@@ -504,7 +504,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Above the header, because it is about why they are here at all
             rather than about anything on the page under it. */}
         {showPerkName && <LinkPerk who={perkFrom} />}
-        <SiteHeader tagline={settings.tagline || "Your Fav Foods to PAU"} counters={counters} />
+        <SiteHeader
+          tagline={settings.tagline || "Your Fav Foods to PAU"}
+          counters={counters}
+          whatsapp={settings.whatsapp_number ?? ""}
+        />
         {/* Directly under the header, so being in a group is the first thing
             read on every page rather than something found at checkout. */}
         <GroupBar />

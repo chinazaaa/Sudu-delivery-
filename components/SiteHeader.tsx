@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ownsThePage } from "@/lib/chrome";
 import { useEffect, useRef, useState } from "react";
 import Wordmark from "./Wordmark";
+import { waLink } from "@/lib/whatsapp";
 import { cartCount, countItems, useCart } from "@/lib/cart";
 
 /**
@@ -15,8 +16,12 @@ import { cartCount, countItems, useCart } from "@/lib/cart";
 export default function SiteHeader({
   tagline,
   counters = [],
+  whatsapp = "",
 }: {
   tagline: string;
+  /** The shop's WhatsApp number, for the button beside the search. Empty
+   *  and there is no button, rather than one that goes nowhere. */
+  whatsapp?: string;
   /** The counters that are open, in the order they go in the nav. Passed
    *  in rather than listed here, because a link to a counter that is
    *  switched off is a link to a not-found, and this is a client component
@@ -232,6 +237,20 @@ export default function SiteHeader({
               <path d="M20 20l-4-4" />
             </svg>
           </button>
+          {waLink(whatsapp, "Hi Sudu, ") && (
+            <a
+              href={waLink(whatsapp, "Hi Sudu, ") ?? "#"}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Message us on WhatsApp"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-ink bg-[#25D366] px-3 text-sm font-bold text-ink shadow-[2px_2px_0_0_#141210]"
+            >
+              <svg viewBox="0 0 24 24" className="size-[20px]" fill="currentColor" aria-hidden>
+                <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.3 15l-.3-.2-3 .85.9-2.9-.2-.3A8.1 8.1 0 0 1 12.04 3.8Zm-3 4.1c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1.1 2.8 1.2 3c.2.2 2.1 3.3 5.2 4.5 2.5 1 3.1.8 3.7.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.1l-.9 1.1c-.1.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.700-1.600-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2.1-.4 0-.5l-.9-2.200c-.2-.5-.4-.5-.6-.5Z" />
+              </svg>
+              Chat
+            </a>
+          )}
           <button
             type="button"
             onClick={() => setMenu(true)}
