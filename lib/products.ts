@@ -242,11 +242,17 @@ export async function browseProducts(
    * code below, because it is one column against another and the database
    * cannot be asked that from here.
    */
+  // The sections that are deals by name: combos, offers, "Deals & combos".
+  const dealCategoryIds = ((categories ?? []) as any[])
+    .filter((one) => /deal|combo|offer/i.test(String(one.name ?? "")))
+    .map((one) => one.id as string);
   if (options.deals) {
-    // A sale with an end date, or an item that is only for certain days: a
-    // Thursday deal is a deal the whole week, so it is listed all week.
+    // Everything that is a deal, not only what has had its price cut: a sale
+    // with an end date, an item that is only for certain days (a Thursday
+    // deal is a deal all week), and whatever is filed as a deal or a combo.
     query = query.or(
-      `and(deal_price.gt.0,deal_until.gt.${new Date().toISOString()}),only_days.neq.`
+      `and(deal_price.gt.0,deal_until.gt.${new Date().toISOString()}),only_days.neq.` +
+        (dealCategoryIds.length > 0 ? `,category_id.in.(${dealCategoryIds.join(",")})` : "")
     );
   }
 
@@ -325,7 +331,10 @@ export async function browseProducts(
   let found = count ?? 0;
   if (options.deals) {
     rows = rows.filter(
-      (one) => dealLive(one) || onlyDaysSaid((one as { only_days?: string }).only_days) !== ""
+      (one) =>
+        dealLive(one) ||
+        onlyDaysSaid((one as { only_days?: string }).only_days) !== "" ||
+        dealCategoryIds.includes(one.category_id ?? "")
     );
     if (!options.sort) {
       rows = [...rows].sort((a, b) => dealOff(b) - dealOff(a));

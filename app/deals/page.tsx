@@ -143,18 +143,17 @@ export default async function DealsPage({
           <span className="ticket text-brand-dark">{headline}</span>
         )}
         <h1 className="font-display text-[min(11vw,3rem)] font-black uppercase leading-[0.95] sm:text-[clamp(3rem,6vw,4.5rem)]">
-          On sale now
+          Deals
         </h1>
         <p className="text-[15px] leading-relaxed text-muted">
-          What the kitchens have cut. Their price is our price while it
-          lasts, and each one says how long it has.
+          Sales, day deals, combos and offers from the kitchens.
         </p>
       </header>
 
       <DeliveryOffers offers={onOffer} />
 
       {total === 0 ? (
-        <Empty icon="bag" title="Nothing on sale right now" href="/products" action="Browse the menu">
+        <Empty icon="bag" title="No deals right now" href="/products" action="Browse the menu">
           The kitchens run these, so some weeks there are none.
         </Empty>
       ) : (
@@ -214,7 +213,7 @@ export default async function DealsPage({
           </div>
 
           <p className="ticket text-muted">
-            {total} {total === 1 ? "thing" : "things"} on sale
+            {total} {total === 1 ? "deal" : "deals"}
           </p>
 
           <ProductGrid items={cards} />
