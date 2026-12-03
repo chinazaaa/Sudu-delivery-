@@ -102,7 +102,24 @@ export async function rememberCart(cart: {
     .eq("batch_id", cart.batchId)
     .maybeSingle();
 
-  const converted = (before?.converted_at as string | null) ?? null;
+  let converted = (before?.converted_at as string | null) ?? null;
+  // The cart row is read here and written below, and the order's own mark
+  // can land in between and be written over with nothing: the order was
+  // placed and paid, and the cart still showed as left behind with the very
+  // food they had bought. So the order itself is asked about as well. An
+  // order of theirs a moment ago is the same fact whichever write wins.
+  if (converted === null || Date.now() - new Date(converted).getTime() >= JUST_ORDERED) {
+    const { data: recent } = await db()
+      .from("orders")
+      .select("created_at")
+      .eq("customer_phone", cart.phone)
+      .neq("status", "cancelled")
+      .gt("created_at", new Date(Date.now() - JUST_ORDERED).toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1);
+    const placed = ((recent ?? [])[0] as { created_at?: string } | undefined)?.created_at;
+    if (placed) converted = placed;
+  }
   const fresh =
     converted !== null &&
     Date.now() - new Date(converted).getTime() < JUST_ORDERED;
