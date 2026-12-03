@@ -1,5 +1,6 @@
 "use client";
 
+import { noteAdded } from "./via";
 import { useSyncExternalStore } from "react";
 
 import { containersIn } from "./containers";
@@ -247,6 +248,8 @@ export function addLine(
   owner?: string
 ): void {
   load();
+  // Where they were when they put it in, so the order can say how it was found.
+  if (typeof window !== "undefined") noteAdded(window.location.pathname);
   // Whoever is being shopped for right now owns the line.
   const forName = owner ?? activePerson;
   const key = lineKey(line.itemId, line.optionIds, forName);

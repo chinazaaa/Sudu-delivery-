@@ -1,5 +1,6 @@
 "use client";
 
+import { noteSearch } from "@/lib/via";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
@@ -156,7 +157,10 @@ export default function ProductSearch({
         id="find"
         ref={box}
         value={typed}
-        onChange={(event) => setTyped(event.target.value)}
+        onChange={(event) => {
+          setTyped(event.target.value);
+          noteSearch();
+        }}
         placeholder={
           big ? "Search jollof, wings, Krispy Kreme…" : "Search wings, pizza, rice…"
         }
