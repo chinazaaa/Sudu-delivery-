@@ -250,10 +250,34 @@ export async function browseProducts(
     // Everything that is a deal, not only what has had its price cut: a sale
     // with an end date, an item that is only for certain days (a Thursday
     // deal is a deal all week), and whatever is filed as a deal or a combo.
-    query = query.or(
-      `and(deal_price.gt.0,deal_until.gt.${new Date().toISOString()}),only_days.neq.` +
-        (dealCategoryIds.length > 0 ? `,category_id.in.(${dealCategoryIds.join(",")})` : "")
-    );
+    //
+    // Asked as three plain questions and joined here, rather than one
+    // "either of these" filter: that read well and quietly matched nothing
+    // but one kitchen's section, and a list that silently shrinks is worse
+    // than three small questions.
+    const base = () =>
+      db()
+        .from("menu_items")
+        .select("id")
+        .in("restaurant_id", wanted.map((one) => one.id))
+        .eq("available", true)
+        .gt("price_food", 0);
+    const [sale, days, filed] = await Promise.all([
+      base().gt("deal_price", 0).gt("deal_until", new Date().toISOString()).limit(1000),
+      base().like("only_days", "%_").limit(1000),
+      dealCategoryIds.length > 0
+        ? base().in("category_id", dealCategoryIds).limit(1000)
+        : Promise.resolve({ data: [] as { id: string }[] }),
+    ]);
+    const ids = [
+      ...new Set(
+        [sale.data, days.data, filed.data].flatMap((one) =>
+          ((one ?? []) as { id: string }[]).map((row) => row.id)
+        )
+      ),
+    ];
+    if (ids.length === 0) return { products: [], total: 0 };
+    query = query.in("id", ids);
   }
 
   /*

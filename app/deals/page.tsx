@@ -217,6 +217,16 @@ export default async function DealsPage({
           </p>
 
           <ProductGrid items={cards} />
+
+          {/* Somewhere to go from here, so the list is never a dead end. */}
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Link href="/" className="btn-primary px-5 py-3 text-sm">
+              See all restaurants
+            </Link>
+            <Link href="/products" className="btn-quiet px-5 py-3 text-sm">
+              Browse every dish
+            </Link>
+          </div>
         </>
       )}
     </div>
