@@ -119,10 +119,16 @@ export default async function DealsPage({
     },
   }));
 
-  /** Only the kitchens that actually have something on, so the row of
-   *  filters is not mostly dead ends. */
+  /** Only the kitchens that actually have a deal on, so the row of
+   *  filters is not mostly dead ends. Worked out from every deal, not from
+   *  the ones left after choosing a kitchen: it was read off the narrowed
+   *  list, so picking a kitchen left one chip, and one chip is no row at
+   *  all, and the row vanished the moment somebody used it. */
+  const everyDeal = asked.place
+    ? (await browseProducts({ deals: true, page: 1, upTo: true })).products
+    : products;
   const places = facets.places.filter((one) =>
-    products.some((item) => item.restaurantId === one.id)
+    everyDeal.some((item) => item.restaurantId === one.id)
   );
 
   /* Narrowed by the kitchen chip like everything else on the page: an
@@ -173,7 +179,7 @@ export default async function DealsPage({
               short, and a row of chips longer than the list it filters is
               a page about its own controls. */}
           <div className="space-y-2">
-            {places.length > 1 && (
+            {(places.length > 1 || asked.place) && (
               <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                 <Link
                   href={link({ place: "" })}
