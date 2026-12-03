@@ -62,7 +62,7 @@ export const DEFAULT_HOME_TILES = [
   "Pizza | aisle:Pizza",
   "Chicken | aisle:Chicken",
   "Burgers, pies, shawarma & wraps | aisle:Burgers & wraps; q:shawarma; q:chicken pie; q:meat pie | | photo:Shawarma@Chicken Republic",
-  "Rice & chicken | aisle:Chicken; aisle:Rice, pasta & bowls; aisle:Meals & combos; q:rice; q:jollof | Chicken Republic; The Place | photo:Refuel More | first:jollof/rice + chicken",
+  "Rice & chicken | aisle:Chicken; aisle:Rice, pasta & bowls; aisle:Meals & combos; q:rice; q:jollof | Chicken Republic; The Place; Mega Chicken | photo:Refuel More | first:jollof/rice + chicken",
 ].join("\n");
 
 /**
