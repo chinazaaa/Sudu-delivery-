@@ -31,7 +31,7 @@ import {
 import { offerShare, type LiveOffer } from "./offers";
 import { lookupColumn } from "./links";
 import { cartConverted } from "./carts";
-import { allowedOn, onlyDaysSaid } from "./only-days";
+import { allowedOn, onlyDaysOr } from "./only-days";
 import { blockedByOff, offNamesFor } from "./off-items";
 import { emailAdmins } from "./email";
 import { tellAdmin } from "./admin-alerts";
@@ -536,10 +536,10 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     (line) => !allowedOn((line.item as { only_days?: string }).only_days, goingOn)
   );
   if (wrongDay) {
-    const days = onlyDaysSaid((wrongDay.item as { only_days?: string }).only_days);
+    const day = onlyDaysOr((wrongDay.item as { only_days?: string }).only_days);
     return {
       ok: false,
-      error: `${wrongDay.item.name} is only for ${days} deliveries. Pick a ${days.replace(/s$/, "")} delivery or take it out of the cart.`,
+      error: `${wrongDay.item.name} is only for ${day} deliveries. Pick a ${day} delivery or take it out of the cart.`,
     };
   }
 

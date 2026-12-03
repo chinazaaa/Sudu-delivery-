@@ -32,6 +32,8 @@ export type CartLine = {
    *  on the line so the cart can price without asking the server again, and
    *  absent on a cart saved before this existed, which reads as a whole one. */
   containerPct?: number;
+  /** The weekdays it can be delivered on, "4" for Thursdays. Empty is any day. */
+  onlyOn?: string;
 };
 
 /**

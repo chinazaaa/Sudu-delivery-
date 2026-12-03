@@ -230,6 +230,8 @@ export type Item = {
    *  drink is 25, four making one. Missing on an older shop, which reads
    *  as a whole container and prices as it always did. */
   containerPct?: number;
+  /** The days it can be ordered for, said out loud: "Thursdays". Empty is any day. */
+  onlyDays?: string;
   groups: {
     id: string;
     name: string;

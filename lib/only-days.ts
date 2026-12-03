@@ -23,3 +23,10 @@ export function allowedOn(value: string | null | undefined, isoDate: string): bo
   // Midday UTC, so the date cannot slip a day whichever way the clock runs.
   return days.includes(new Date(`${isoDate.slice(0, 10)}T12:00:00Z`).getUTCDay());
 }
+
+/** "Thursday", or "Friday or Saturday": one delivery, so the singular. */
+export function onlyDaysOr(value: string | null | undefined): string {
+  const days = onlyDaysOf(value).map((one) => NAMES[one]);
+  if (days.length <= 1) return days[0] ?? "";
+  return `${days.slice(0, -1).join(", ")} or ${days[days.length - 1]}`;
+}

@@ -1980,6 +1980,13 @@ export async function updateMenuItem(form: FormData): Promise<void> {
       String(form.get("image_url") ?? "").trim(),
     category_id: String(form.get("category_id") ?? "") || null,
     container_pct: containerFrom(form.get("container_pct")),
+    // The weekdays it can be delivered on, ticked on the item. None ticked
+    // is any day, which is nearly everything.
+    only_days: form
+      .getAll("only_days")
+      .map((one) => String(one))
+      .filter((one) => /^[0-6]$/.test(one))
+      .join(","),
     // Priced by the cool box rather than by the room it takes, for
     // something small that people buy a lot of. Empty is the ordinary
     // ladder, which is nearly everything.

@@ -273,6 +273,35 @@ export default function Restaurant() {
           </Text>
         )}
 
+        {/* A deal that only runs on certain days, said first. */}
+        {place.items
+          .filter((one) => one.available && (one.onlyDays ?? "") !== "")
+          .map((one) => (
+            <Pressable
+              key={one.id}
+              onPress={() => setOpen(one)}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                borderWidth: 2,
+                borderColor: T.ink,
+                borderRadius: 16,
+                backgroundColor: T.tint,
+                paddingHorizontal: 14,
+                paddingVertical: 12,
+                marginTop: 6,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: F.bodyBold, fontSize: 15, color: T.ink }}>{one.name}</Text>
+                <Text style={{ fontSize: 13, color: T.muted }}>{one.onlyDays} only</Text>
+              </View>
+              <Display size={22}>{naira(one.price)}</Display>
+            </Pressable>
+          ))}
+
         {sections.map((section) => (
           <View key={section.name} style={{ gap: 10, marginTop: 6 }}>
             <Ticket>{section.name}</Ticket>
@@ -314,6 +343,9 @@ export default function Restaurant() {
                   </Text>
                   {!item.available && (
                     <Ticket>Sold out today</Ticket>
+                  )}
+                  {item.available && (item.onlyDays ?? "") !== "" && (
+                    <Ticket>{item.onlyDays} only</Ticket>
                   )}
                   <View
                     style={{

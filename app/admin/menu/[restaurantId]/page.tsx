@@ -902,6 +902,28 @@ export default async function RestaurantAdmin({
                       Available
                     </label>
                   </div>
+                  {/* A Thursday deal: tick the days it can be delivered on.
+                      None ticked is every day. */}
+                  <div className="mt-2">
+                    <label className="label">Only for deliveries on</label>
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, at) => (
+                        <label key={day} className="flex items-center gap-1">
+                          <input
+                            type="checkbox"
+                            name="only_days"
+                            value={at}
+                            defaultChecked={String(
+                              (item as { only_days?: string }).only_days ?? ""
+                            )
+                              .split(",")
+                              .includes(String(at))}
+                          />
+                          {day}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                   {/* Ice cream bought at four and handed over at seven is
                       soup. The route puts the counter last; this puts a bag
                       of ice block in the boot with it. Ticked item by item,

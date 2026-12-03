@@ -53,6 +53,8 @@ export type ItemView = {
   available: boolean;
   /** The days it can be ordered for, said out loud: "Thursdays". Empty is any day. */
   onlyDays?: string;
+  /** The same days as numbers, "4", for the cart to check against a delivery date. */
+  onlyOn?: string;
   imageUrl: string;
   description: string;
   categoryId: string | null;

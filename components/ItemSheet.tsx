@@ -331,6 +331,7 @@ export default function ItemSheet({
                   choices: chosen.map((o) => o.name),
                   choiceFees: chosen.map((o) => o.priceDelta),
                   containerPct: item.containerPct,
+                  onlyOn: item.onlyOn,
                 },
                 qty
               );

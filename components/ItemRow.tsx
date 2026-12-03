@@ -79,6 +79,7 @@ export default function ItemRow({
       unitPrice: item.price,
       choices: [],
       containerPct: item.containerPct,
+      onlyOn: item.onlyOn,
     });
   };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { allowedOn, onlyDaysOr } from "@/lib/only-days";
 import Link from "next/link";
 import { LAST_MINUTE_SAID, payWithinSaid } from "@/lib/last-minute";
 import Empty from "@/components/Empty";
@@ -1084,6 +1085,11 @@ export default function Checkout({
   const sameDayWord = (one: { day: string; date: string }) =>
     one.day === "later" ? `on ${runDateLabel(one.date)}` : one.day;
   const runNow = batches.find((one) => one.id === batchId) ?? null;
+  // A deal that only runs on certain days, against the day this order lands.
+  // Said here, before they pay, rather than as an error after.
+  const landsOn = sameDay ? sameDay.date : (selected?.runDate ?? null);
+  const wrongDay =
+    landsOn === null ? undefined : cart.find((line) => !allowedOn(line.onlyOn, landsOn));
   const arriving = onARun
     ? runNow
       ? runArrival(runNow).said
@@ -3102,6 +3108,13 @@ export default function Checkout({
               anyway.
            */}
 
+          {wrongDay && (
+            <p className="mb-2 rounded-2xl border-2 border-ink bg-brand-tint px-3 py-2 text-sm font-semibold">
+              {wrongDay.name} is only for {onlyDaysOr(wrongDay.onlyOn)} deliveries. Pick a{" "}
+              {onlyDaysOr(wrongDay.onlyOn)} delivery or take it out.
+            </p>
+          )}
+
           <div className="flex items-center gap-3">
             <span className="flex shrink-0 flex-col">
               <span className="ticket text-muted">
@@ -3120,6 +3133,7 @@ export default function Checkout({
               // reason to lock the button: there may be no run open at all.
               (!batchId && party === "" && !sameDay) ||
               noRunThere ||
+              wrongDay !== undefined ||
               !splitReady ||
               unresolved.length > 0
             }
