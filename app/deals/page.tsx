@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Empty from "@/components/Empty";
 import ProductGrid from "@/components/ProductGrid";
 import { optionGroupsFor } from "@/lib/menu";
@@ -47,6 +48,16 @@ export default async function DealsPage({
     asked.sort === "cheap" || asked.sort === "dear" || asked.sort === "az"
       ? asked.sort
       : "";
+
+  // A link to one kitchen's deals that has none left, with deals elsewhere:
+  // send them to the deals that are there rather than to an empty page.
+  if (asked.place) {
+    const here = await browseProducts({ deals: true, place: asked.place, page: 1, upTo: true });
+    if (here.total === 0) {
+      const elsewhere = await browseProducts({ deals: true, page: 1, upTo: true });
+      if (elsewhere.total > 0) redirect("/deals");
+    }
+  }
 
   const [{ products, total }, facets, settings, fares] = await Promise.all([
     browseProducts({
