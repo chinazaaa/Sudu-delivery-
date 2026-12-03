@@ -2,6 +2,7 @@ import { cache } from "react";
 import { dealLeft, sellingNow, wasPrice, type DealRow } from "./deals";
 
 import { unstable_cache } from "next/cache";
+import { blockedByOff, offNamesFor, restaurantsOf } from "./off-items";
 import { onTheMenu } from "./shelf";
 import { closedWord } from "./open-days";
 import { db } from "./supabase";
@@ -268,8 +269,13 @@ export async function optionGroupsFor(
     stands.set(id, { base: Number(priceOf[id] ?? 0), delta });
   }
 
+  // A choice that is the name of an item switched off is off too.
+  const shopOf = await restaurantsOf(groupRows.map((g) => g.menu_item_id));
+  const offIn = await offNamesFor([...shopOf.values()]);
+
   for (const group of groupRows) {
     const dearest = (group as { pricing?: string }).pricing === "dearest";
+    const offHere = offIn.get(shopOf.get(group.menu_item_id) ?? "") ?? [];
     const view: OptionGroupView = {
       id: group.id,
       name: group.name,
@@ -288,7 +294,7 @@ export async function optionGroupsFor(
                nobody having said, and the run sheet works it out from the
                markup instead. */
             priceCost: Number((o as { price_cost?: number | null }).price_cost ?? 0),
-            available: o.available,
+            available: o.available && !blockedByOff(o.name, offHere),
             asItem: stood ? stands.get(stood) ?? null : null,
             asItemName: stood ? nameOf[stood] ?? "" : "",
           };

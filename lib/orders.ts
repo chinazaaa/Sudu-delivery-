@@ -31,6 +31,7 @@ import {
 import { offerShare, type LiveOffer } from "./offers";
 import { lookupColumn } from "./links";
 import { cartConverted } from "./carts";
+import { blockedByOff, offNamesFor } from "./off-items";
 import { emailAdmins } from "./email";
 import { tellAdmin } from "./admin-alerts";
 import { renderEmail, renderText, type Block } from "./email-html";
@@ -1230,6 +1231,9 @@ export async function priceLines(
     }
   }
 
+  // Choices named for an item that is switched off are off as well.
+  const offIn = await offNamesFor([...items.values()].map((one) => (one as { restaurant_id: string }).restaurant_id));
+
   const priced: PricedLine[] = [];
 
   for (const line of wanted) {
@@ -1242,7 +1246,10 @@ export async function priceLines(
     for (const id of line.option_ids ?? []) {
       const option = options.get(id);
       if (!option) return { error: `A choice on ${item.name} is no longer offered.` };
-      if (!option.available) {
+      if (
+        !option.available ||
+        blockedByOff(option.name, offIn.get((item as { restaurant_id: string }).restaurant_id) ?? [])
+      ) {
         return { error: `${option.name} is unavailable on ${item.name} today.` };
       }
       chosen.push({ id: option.id, name: option.name, price_delta: option.price_delta });
