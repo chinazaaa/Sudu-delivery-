@@ -31,6 +31,7 @@ import {
 import { offerShare, type LiveOffer } from "./offers";
 import { lookupColumn } from "./links";
 import { cartConverted } from "./carts";
+import { allowedOn, onlyDaysSaid } from "./only-days";
 import { blockedByOff, offNamesFor } from "./off-items";
 import { emailAdmins } from "./email";
 import { tellAdmin } from "./admin-alerts";
@@ -529,6 +530,18 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     batch.kind === "same_day" && batch.deliver_at
       ? String(batch.deliver_at).slice(0, 10)
       : batch.run_date;
+
+  // A deal that is only for certain days is judged by the day the food lands.
+  const wrongDay = priced.lines.find(
+    (line) => !allowedOn((line.item as { only_days?: string }).only_days, goingOn)
+  );
+  if (wrongDay) {
+    const days = onlyDaysSaid((wrongDay.item as { only_days?: string }).only_days);
+    return {
+      ok: false,
+      error: `${wrongDay.item.name} is only for ${days} deliveries. Pick a ${days.replace(/s$/, "")} delivery or take it out of the cart.`,
+    };
+  }
 
   const closed = await shutOn(placesIn(priced.lines), goingOn, async (ids) => {
     const { data } = await db().from("restaurants").select("name, open_days").in("id", ids);

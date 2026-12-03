@@ -51,6 +51,8 @@ export type ItemView = {
    *  left". Empty when there is no sale. */
   dealLeft?: string;
   available: boolean;
+  /** The days it can be ordered for, said out loud: "Thursdays". Empty is any day. */
+  onlyDays?: string;
   imageUrl: string;
   description: string;
   categoryId: string | null;

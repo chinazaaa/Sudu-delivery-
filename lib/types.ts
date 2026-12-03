@@ -135,6 +135,8 @@ export type MenuItem = {
    *  is 25 and a three-pizza deal is 300. Undefined before the column exists,
    *  which reads as a whole container and prices exactly as yesterday. */
   container_pct?: number;
+  /** The weekdays it can be ordered for, "4" for Thursdays. Empty is any day. */
+  only_days?: string;
   /** Has to travel on ice, so an order holding it gets a bag of ice block
    *  put on it. See lib/ice.ts. */
   needs_ice?: boolean;

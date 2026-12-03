@@ -122,6 +122,9 @@ export default function ItemRow({
         {/* How long is left, where a counter is running one. The deadline
             is the counter's, not ours, and it is the reason to buy today
             rather than on Saturday. */}
+        {item.available && (item.onlyDays ?? "") !== "" && (
+          <span className="tag w-fit bg-brand-tint text-brand-dark">{item.onlyDays} only</span>
+        )}
         {item.available && (item.dealLeft ?? "") !== "" && (
           <span className="tag w-fit bg-brand text-white">
             {item.dealLeft}

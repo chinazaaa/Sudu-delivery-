@@ -136,6 +136,27 @@ export default function RestaurantMenu({
     <>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
+          {/* A deal that only runs on certain days, said first so nobody
+              has to hunt for it: what it is, what it costs, which days. */}
+          {place.items
+            .filter((one) => one.available && (one.onlyDays ?? "") !== "")
+            .map((one) => (
+              <button
+                key={one.id}
+                type="button"
+                onClick={() => setOpen(one)}
+                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-brand-tint px-4 py-3 text-left"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-bold">{one.name}</span>
+                  <span className="block text-sm text-ink/75">{one.onlyDays} only</span>
+                </span>
+                <span className="shrink-0 font-display text-[24px] font-extrabold">
+                  {naira(one.price)}
+                </span>
+              </button>
+            ))}
+
           {/* Where a change of section scrolls back to. Sits above the
               sticky bar and carries the clearance for the site header, so
               the chips land under it rather than behind it. */}

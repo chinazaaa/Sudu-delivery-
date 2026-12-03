@@ -2,6 +2,7 @@ import { cache } from "react";
 import { dealLeft, sellingNow, wasPrice, type DealRow } from "./deals";
 
 import { unstable_cache } from "next/cache";
+import { onlyDaysSaid } from "./only-days";
 import { blockedByOff, offNamesFor, restaurantsOf } from "./off-items";
 import { onTheMenu } from "./shelf";
 import { closedWord } from "./open-days";
@@ -90,6 +91,7 @@ async function readMenu(): Promise<MenuView[]> {
           wasPrice: wasPrice(i),
           dealLeft: dealLeft(i),
           available: i.available,
+          onlyDays: onlyDaysSaid(i.only_days),
           imageUrl: i.image_url ?? "",
           description: i.description ?? "",
           categoryId: i.category_id ?? null,
@@ -390,6 +392,7 @@ async function readMenuFor(ref: string): Promise<MenuView | null> {
         wasPrice: wasPrice(i),
         dealLeft: dealLeft(i),
         available: i.available,
+        onlyDays: onlyDaysSaid(i.only_days),
         imageUrl: i.image_url ?? "",
         description: i.description ?? "",
         categoryId: i.category_id ?? null,
