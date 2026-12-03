@@ -780,6 +780,74 @@ export async function doors(days = 28): Promise<Door[] | null> {
     .sort((a, b) => b.orders - a.orders);
 }
 
+export type FoundWay = { way: string; orders: number; paid: number; money: number; share: number };
+
+/** What a tag on an order is called to a person. */
+function foundLabel(tag: string): string {
+  const said = tag.trim().toLowerCase();
+  if (said.startsWith("picker")) return "The picker";
+  if (said.startsWith("menu")) return "A restaurant's menu page";
+  if (said === "search") return "The search box";
+  if (said === "home") return "The front page";
+  if (said === "deals") return "Deals";
+  if (said === "collection") return "A collection";
+  if (said === "shared link" || said === "starter cart") return "A shared link or starter cart";
+  if (said === "order again") return "Their orders page";
+  return said.charAt(0).toUpperCase() + said.slice(1);
+}
+
+/**
+ * How people found the food they ordered, over the last so many days.
+ *
+ * Read off the tags the website writes on an order as food goes into the
+ * cart. An order that used two ways counts under both, so the shares add up
+ * to more than a hundred; they say how many orders touched each way, not how
+ * the orders divide. Website orders from before this was recorded, and the
+ * app, say nothing and are counted as "not known".
+ */
+export async function foundWays(days = 28): Promise<FoundWay[] | null> {
+  const since = new Date(Date.now() - days * 86400_000).toISOString();
+  let orders: { via: string | null; source: string | null; status: string; total: number }[];
+  try {
+    const { data, error } = await db()
+      .from("orders")
+      .select("via, source, status, total")
+      .gte("created_at", since)
+      .not("status", "in", NOT_ORDERS_SQL)
+      .limit(20000);
+    if (error) throw new Error(error.message);
+    orders = (data ?? []) as typeof orders;
+  } catch {
+    return null;
+  }
+
+  // Only the website writes these tags.
+  const web = orders.filter((one) => (one.source ?? "") === "web");
+  if (web.length === 0) return [];
+
+  const counts = new Map<string, FoundWay>();
+  for (const row of web) {
+    const tags = String(row.via ?? "")
+      .split(" · ")
+      .map((one) => one.trim())
+      .filter(Boolean);
+    const ways = tags.length === 0 ? ["Not known"] : [...new Set(tags.map(foundLabel))];
+    for (const way of ways) {
+      const one = counts.get(way) ?? { way, orders: 0, paid: 0, money: 0, share: 0 };
+      one.orders += 1;
+      if (isPaid(row.status)) {
+        one.paid += 1;
+        one.money += row.total ?? 0;
+      }
+      counts.set(way, one);
+    }
+  }
+
+  return [...counts.values()]
+    .map((one) => ({ ...one, share: Math.round((one.orders / web.length) * 100) }))
+    .sort((a, b) => (a.way === "Not known" ? 1 : b.way === "Not known" ? -1 : b.orders - a.orders));
+}
+
 /**
  * The pages this shop wrote, and whether anybody opens them.
  *

@@ -7,6 +7,7 @@ import {
   boxNumbers,
   channels,
   doors,
+  foundWays,
   feedback,
   funnel,
   ownPages,
@@ -38,7 +39,7 @@ export default async function AnalyticsPage({
   const days = RANGES.includes(asked as (typeof RANGES)[number]) ? asked : 7;
 
   // Null means nothing is counting yet. The rest of the page still works.
-  const [views, steps, said, shelf, boxes, parcels, settings, came, ways, earned, mine, shop, who, board, saidWhere] =
+  const [views, steps, said, shelf, boxes, parcels, settings, came, ways, found, earned, mine, shop, who, board, saidWhere] =
     await Promise.all([
     traffic(days),
     funnel(days),
@@ -49,6 +50,7 @@ export default async function AnalyticsPage({
     safeSettings(),
     channels(days),
     doors(days),
+    foundWays(days),
     profitByChannel(days),
     // Every page this shop wrote, including the ones nobody has opened.
     ownPages(days),
@@ -916,6 +918,39 @@ export default async function AnalyticsPage({
             </>
           ) : (
             <p className="text-sm text-muted">No orders in this window yet.</p>
+          )}
+        </section>
+
+        {/* How they found the food on the website: search, a menu page, the
+            picker. An order that used two ways is counted under both. */}
+        <section className="card space-y-2 lg:col-span-2">
+          <h2 className="font-bold">How they found their food</h2>
+          <p className="text-sm text-muted">
+            Website orders only. An order that used two ways counts under both.
+          </p>
+          {found && found.length > 0 ? (
+            <div className="space-y-2">
+              {found.map((one) => (
+                <div key={one.way} className="space-y-1">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="font-semibold">{one.way}</span>
+                    <span className="text-muted">
+                      <b className="text-ink">{one.share}%</b> · {one.orders} order
+                      {one.orders === 1 ? "" : "s"}
+                      {one.money > 0 ? ` · ${naira(one.money)}` : ""}
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-black/10">
+                    <div
+                      className="h-full rounded-full bg-brand"
+                      style={{ width: `${Math.max(one.share, 1)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">No website orders in this window yet.</p>
           )}
         </section>
 
