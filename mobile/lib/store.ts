@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
+import { noteAdded } from "./via";
 
 /**
  * The cart, and the little the app remembers about the person holding it.
@@ -106,6 +107,8 @@ const changed = () => listeners.forEach((fn) => fn());
 export const cart = {
   read: () => read<Line[]>(CART, []),
   async add(line: Omit<Line, "key" | "qty" | "forName"> & { forName?: string }, qty = 1): Promise<void> {
+    // Where they were when they put it in, so the order can say how it was found.
+    void noteAdded();
     const lines = await cart.read();
     const forName = line.forName ?? "";
     // Two people ordering the same thing are two lines, because the bags are

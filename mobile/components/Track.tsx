@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import { usePathname } from "expo-router";
 import { api } from "@/lib/api";
 import { visitorId } from "@/lib/store";
+import { setScreen } from "@/lib/via";
 
 /**
  * "/order/abc" in the app and "/o/abc" on the website are the same page to
@@ -26,6 +27,7 @@ export default function Track() {
 
   useEffect(() => {
     if (!path || !path.startsWith("/")) return;
+    setScreen(path);
     let alive = true;
     void visitorId().then((visitor) => {
       if (alive) void api.track(asWebPath(path), visitor, Platform.OS);

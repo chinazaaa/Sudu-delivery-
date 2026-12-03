@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { noteSearch } from "@/lib/via";
 import {
   ActivityIndicator,
   FlatList,
@@ -262,7 +263,10 @@ export default function ProductsScreen() {
           <Ionicons name="search" size={18} color={T.ink} />
           <TextInput
             value={typed}
-            onChangeText={setTyped}
+            onChangeText={(text) => {
+              setTyped(text);
+              noteSearch();
+            }}
             onSubmitEditing={() => start(() => setQuery(typed))}
             returnKeyType="search"
             placeholder="Search wings, pizza, rice…"

@@ -926,7 +926,7 @@ export default async function AnalyticsPage({
         <section className="card space-y-2 lg:col-span-2">
           <h2 className="font-bold">How they found their food</h2>
           <p className="text-sm text-muted">
-            Website orders only. An order that used two ways counts under both.
+            Website and app orders. An order that used two ways counts under both.
           </p>
           {found && found.length > 0 ? (
             <div className="space-y-2">
@@ -950,7 +950,7 @@ export default async function AnalyticsPage({
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted">No website orders in this window yet.</p>
+            <p className="text-sm text-muted">No website or app orders in this window yet.</p>
           )}
         </section>
 

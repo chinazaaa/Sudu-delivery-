@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { noteSearch } from "@/lib/via";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Link, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -87,7 +88,10 @@ export default function Kitchens() {
         <Ionicons name="search" size={18} color={T.ink} />
         <TextInput
           value={typed}
-          onChangeText={setTyped}
+          onChangeText={(text) => {
+            setTyped(text);
+            noteSearch();
+          }}
           placeholder="Search kitchens"
           placeholderTextColor={T.muted}
           style={{ flex: 1, minWidth: 0, fontFamily: F.body, fontSize: 16, color: T.ink }}

@@ -5,6 +5,7 @@ import { InteractionManager } from "react-native";
 import { dressFor } from "@/lib/theme";
 
 import { me } from "./store";
+import { clearVia, readVia } from "./via";
 
 /**
  * Everything the app knows comes from the shop's own server.
@@ -829,7 +830,12 @@ export const api = {
       hostel: string;
       pays?: "transfer" | "card";
     }[];
-  }) => post<{ orderId: string; token: string | null }>("/order", order),
+  }) =>
+    readVia().then(async (via) => {
+      const placed = await post<{ orderId: string; token: string | null }>("/order", { ...order, via });
+      void clearVia();
+      return placed;
+    }),
   coupon: (data: {
     code: string;
     batchId: string;

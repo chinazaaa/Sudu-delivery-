@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { noteSearch } from "@/lib/via";
 import {
   ActivityIndicator,
   Image,
@@ -209,7 +210,10 @@ export default function Restaurant() {
 
         <TextInput
           value={query}
-          onChangeText={setQuery}
+          onChangeText={(text) => {
+            setQuery(text);
+            noteSearch();
+          }}
           placeholder={`Search ${place.restaurant.name}`}
           placeholderTextColor={T.muted}
           returnKeyType="search"

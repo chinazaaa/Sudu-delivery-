@@ -821,8 +821,8 @@ export async function foundWays(days = 28): Promise<FoundWay[] | null> {
     return null;
   }
 
-  // Only the website writes these tags.
-  const web = orders.filter((one) => (one.source ?? "") === "web");
+  // The website and the app write these tags; the desk and the chat do not.
+  const web = orders.filter((one) => ["web", "app"].includes(one.source ?? ""));
   if (web.length === 0) return [];
 
   const counts = new Map<string, FoundWay>();
