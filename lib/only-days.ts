@@ -4,8 +4,10 @@ const NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
 export function onlyDaysOf(value: string | null | undefined): number[] {
   return String(value ?? "")
     .split(",")
-    .map((one) => Number(one.trim()))
-    .filter((one) => Number.isInteger(one) && one >= 0 && one <= 6);
+    .map((one) => one.trim())
+    // An empty string is no day at all, and Number("") is 0, which is Sunday.
+    .filter((one) => /^[0-6]$/.test(one))
+    .map((one) => Number(one));
 }
 
 /** "Thursdays", or "Fridays and Saturdays". Empty where there is no limit. */
