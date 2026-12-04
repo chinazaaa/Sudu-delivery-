@@ -1188,15 +1188,16 @@ async function orderPage(id: string, said: string) {
                 >
                   <input type="hidden" name="order_id" value={order.id} />
                   <p className="hint flex-1">
-                    Refunding says the money went back. Sending it back is a
-                    transfer you make by hand, and this is the record of it.
+                    Paid and changed their mind? This cancels it: it comes off
+                    the run and is marked refunded. Send the money back from
+                    your bank, this is the record of it.
                   </p>
                   <ConfirmButton
                     tone="bad"
                     className="min-h-[44px] shrink-0"
-                    confirm={`Yes, refund ${naira(order.total)}`}
+                    confirm={`Yes, cancel and refund ${naira(order.total)}`}
                   >
-                    Refund
+                    Cancel and refund
                   </ConfirmButton>
                 </form>
               )}
