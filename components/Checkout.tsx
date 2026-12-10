@@ -400,7 +400,9 @@ export default function Checkout({
    * Today is still a tap away and says what it costs, which is the whole
    * point of pricing the chips.
    */
-  const firstDay = dayChoices.find((one) => one.runId !== null) ?? soonestDay(dayChoices);
+  // Unless a run is the same day or sooner, a car that gets there days
+  // earlier is what the front page promised, so the page opens on that.
+  const firstDay = soonestDay(dayChoices);
 
   /*
    * A day with two ways of arriving on it.
