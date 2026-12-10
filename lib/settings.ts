@@ -770,7 +770,7 @@ export type DayHours = {
  * falls back to the single pair, so a shop that never opens this works
  * exactly as it did, and a day marked off offers nothing at all.
  */
-export async function hoursByDay(): Promise<(weekday: number) => DayHours> {
+export async function hoursByDay(): Promise<(weekday: number, date?: string) => DayHours> {
   const base = await deliveryHours();
   const settings = await safeSettings();
 
@@ -789,7 +789,36 @@ export async function hoursByDay(): Promise<(weekday: number) => DayHours> {
     ? Number(settings.car_window_hours)
     : 3;
 
-  return (weekday: number) => {
+  // Days the shop is shut, said once as a range in admin. Same-day cars read
+  // the hours and not the schedule, so without this a car could be ordered
+  // for a day the shop had said it was away.
+  const shut = new Set<string>();
+  try {
+    const now = new Date();
+    const from = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(now);
+    const to = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(
+      new Date(now.getTime() + 40 * 86_400_000)
+    );
+    const { data } = await db()
+      .from("run_closures")
+      .select("starts_on, ends_on")
+      .lte("starts_on", to)
+      .gte("ends_on", from);
+    for (const row of (data ?? []) as { starts_on: string; ends_on: string }[]) {
+      for (
+        let at = new Date(`${row.starts_on > from ? row.starts_on : from}T12:00:00Z`);
+        at.toISOString().slice(0, 10) <= (row.ends_on < to ? row.ends_on : to);
+        at = new Date(at.getTime() + 86_400_000)
+      ) {
+        shut.add(at.toISOString().slice(0, 10));
+      }
+    }
+  } catch {
+    /* No list of closed days is the shop as it was. */
+  }
+
+  return (weekday: number, date?: string): DayHours => {
+    if (date && shut.has(date)) return { first: 0, last: 0, off: true, windowHours };
     const day = byDay[String(weekday)];
     if (!day) return { ...base, windowHours };
     if (day.off) return { first: 0, last: 0, off: true, windowHours };
@@ -808,7 +837,7 @@ export async function hoursByDay(): Promise<(weekday: number) => DayHours> {
  */
 export async function hoursSpan(): Promise<{ first: number; last: number }> {
   const forDay = await hoursByDay();
-  const week = [0, 1, 2, 3, 4, 5, 6].map(forDay).filter((day) => !day.off);
+  const week = [0, 1, 2, 3, 4, 5, 6].map((day) => forDay(day)).filter((day) => !day.off);
   if (week.length === 0) return deliveryHours();
 
   return {

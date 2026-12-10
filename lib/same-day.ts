@@ -65,7 +65,7 @@ export function deliverySlots(
   now: Date = new Date(),
   hours:
     | { first: number; last: number; windowHours?: number }
-    | ((weekday: number) => {
+    | ((weekday: number, date?: string) => {
         first: number;
         last: number;
         off?: boolean;
@@ -86,7 +86,7 @@ export function deliverySlots(
     date: string
   ): { first: number; last: number; off?: boolean; windowHours?: number } =>
     typeof hours === "function"
-      ? hours(new Date(`${date}T12:00:00Z`).getUTCDay())
+      ? hours(new Date(`${date}T12:00:00Z`).getUTCDay(), date)
       : hours;
 
   const earliest = now.getTime() + DELIVERY_LEAD_HOURS * 3_600_000;
