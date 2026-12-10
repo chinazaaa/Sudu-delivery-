@@ -143,7 +143,7 @@ export default async function RestaurantPage({
       ? (
           await carsOnOffer(
             slotsWorthOffering(
-              deliverySlots(new Date(), await hoursByDay()),
+              deliverySlots(new Date(), await hoursByDay(), settings.order_horizon_days || 7),
               batches.map((one) => ({
                 run_date: one.run_date,
                 window: one.delivery_window_text,

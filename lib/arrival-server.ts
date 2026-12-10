@@ -24,7 +24,7 @@ export async function arrivalNow(pinned?: {
 }): Promise<Arrival | null> {
   const [settings, open] = await Promise.all([safeSettings(), openBatches()]);
   const slots =
-    settings.same_day_on === "on" ? deliverySlots(new Date(), await hoursByDay()) : [];
+    settings.same_day_on === "on" ? deliverySlots(new Date(), await hoursByDay(), settings.order_horizon_days || 7) : [];
 
   if (pinned?.batchId) {
     const batch = await getBatch(pinned.batchId);

@@ -33,7 +33,7 @@ export async function GET(): Promise<NextResponse> {
       settings.same_day_on === "on"
         ? await carsOnOffer(
             slotsWorthOffering(
-              deliverySlots(new Date(), await hoursByDay()),
+              deliverySlots(new Date(), await hoursByDay(), settings.order_horizon_days || 7),
               batches.map((one) => ({
                 run_date: one.run_date,
                 window: one.delivery_window_text,

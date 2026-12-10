@@ -94,7 +94,7 @@ export default async function HomePage() {
       ? hoursByDay().then((hours) =>
           carsOnOffer(
             slotsWorthOffering(
-              deliverySlots(new Date(), hours),
+              deliverySlots(new Date(), hours, settings.order_horizon_days || 7),
               batches.map((one) => ({
                 run_date: one.run_date,
                 window: one.delivery_window_text,
