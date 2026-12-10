@@ -3108,6 +3108,14 @@ export default function Checkout({
               anyway.
            */}
 
+          {/* Said once more just before paying, in the place the eye is: when
+              it will come. */}
+          {arrivingWhen !== "" && (
+            <p className="mb-2 rounded-2xl border-2 border-ink bg-mint-tint px-3 py-2 text-sm font-semibold">
+              It will arrive: {arrivingWhen}
+            </p>
+          )}
+
           {wrongDay && (
             <p className="mb-2 rounded-2xl border-2 border-ink bg-brand-tint px-3 py-2 text-sm font-semibold">
               {wrongDay.name} is only for {onlyDaysOr(wrongDay.onlyOn)} deliveries. Pick a{" "}
