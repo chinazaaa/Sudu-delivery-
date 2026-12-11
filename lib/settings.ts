@@ -30,6 +30,8 @@ export const AUTO_LINES = [
 ].join("\n");
 
 export type Settings = {
+  /** Days the shop is away, comma separated. Filled in when settings load. */
+  closed_dates?: string;
   bank_name: string;
   bank_account_name: string;
   bank_account_number: string;
@@ -484,6 +486,43 @@ export const EMPTY: Settings = {
  * them. Saving settings in admin clears it at once; edits made any other
  * way take at most twenty seconds to show.
  */
+/**
+ * The days the shop has said it is away, for the next month, as a list.
+ *
+ * Carried on the settings so that anything which picks a day from the
+ * settings alone (a weekly skincare or pharmacy drop) can skip them without
+ * every caller learning to ask. Empty if the list cannot be read, which is
+ * the shop as it was.
+ */
+async function shutDays(): Promise<string> {
+  try {
+    const lagos = (when: Date) =>
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(when);
+    const now = new Date();
+    const from = lagos(now);
+    const to = lagos(new Date(now.getTime() + 45 * 86_400_000));
+    const { data } = await db()
+      .from("run_closures")
+      .select("starts_on, ends_on")
+      .lte("starts_on", to)
+      .gte("ends_on", from);
+    const days: string[] = [];
+    for (const row of (data ?? []) as { starts_on: string; ends_on: string }[]) {
+      const last = row.ends_on < to ? row.ends_on : to;
+      for (
+        let at = new Date(`${row.starts_on > from ? row.starts_on : from}T12:00:00Z`);
+        at.toISOString().slice(0, 10) <= last;
+        at = new Date(at.getTime() + 86_400_000)
+      ) {
+        days.push(at.toISOString().slice(0, 10));
+      }
+    }
+    return days.join(",");
+  } catch {
+    return "";
+  }
+}
+
 const readSettingsRow = unstable_cache(
   async (): Promise<Partial<Settings>> => {
     const { data, error } = await db()
@@ -492,7 +531,7 @@ const readSettingsRow = unstable_cache(
       .eq("id", true)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return (data ?? {}) as Partial<Settings>;
+    return { ...((data ?? {}) as Partial<Settings>), closed_dates: await shutDays() };
   },
   ["settings-row"],
   { revalidate: 20, tags: ["settings"] }

@@ -173,9 +173,11 @@ export function nextDrop(
   // somewhere, and being a day out on the one day the car goes is the whole
   // feature.
   const today = lagosToday(now);
-  for (let ahead = 0; ahead <= 7; ahead += 1) {
+  // A drop never lands on a day the shop has said it is away.
+  const away = new Set((settings.closed_dates ?? "").split(",").filter(Boolean));
+  for (let ahead = 0; ahead <= 35; ahead += 1) {
     const date = addDays(today, ahead);
-    if (dayOf(date) !== weekday) continue;
+    if (dayOf(date) !== weekday || away.has(date)) continue;
     const cutOff = lagosInstant(date, hour, minute);
     // Today counts only while there is still time to get on it.
     if (new Date(cutOff).getTime() > now.getTime()) return { date, cutOff };
