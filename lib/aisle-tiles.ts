@@ -171,13 +171,20 @@ async function readKitchens(): Promise<KitchenTile[]> {
   try {
     const shops = await kindShops({ all: true }, 40);
     const out: (KitchenTile & { orders: number })[] = [];
+    const { data: own } = await db().from("restaurants").select("id").eq("kind", "own");
+    const ownIds = new Set(((own ?? []) as { id: string }[]).map((r) => r.id));
     for (const shop of shops) {
       out.push({
         id: shop.id,
         slug: shop.slug || shop.id,
         name: shop.name,
         from: shop.from,
-        image: (await sharpest(mostOrdered([shop]))) || shop.logoUrl || "",
+        // The shop's own counter picks its most ordered thing, not the
+        // biggest file, which for a handful of items can be anything.
+        image:
+          ownIds.has(shop.id)
+            ? shop.logoUrl || mostOrdered([shop])[0] || ""
+            : (await sharpest(mostOrdered([shop]))) || shop.logoUrl || "",
         orders: shop.items.reduce((total, dish) => total + dish.orderedCount, 0),
       });
     }
