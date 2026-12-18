@@ -17,6 +17,9 @@ export type Alert = {
   /** The name on the account that paid, which is their bank's spelling and
    *  usually fuller than the name in the customer book. */
   payer: string;
+  /** What the bank wrote beside the money, where it passes that on. GTBank
+   *  does, so an order number typed into the transfer can be found in it. */
+  narration?: string;
 };
 
 /**
@@ -45,6 +48,30 @@ export function readAlert(subject: string, text: string): Alert | null {
  */
 function said(text: string): Alert | null {
   const flat = text.replace(/\s+/g, " ").trim();
+
+  /*
+   * GTBank's own notification: "a CREDIT transaction occurred on your
+   * account", with "Description : <reference>-<narration>-<name> . Amount :
+   * NGN 22550".
+   *
+   * Credits only. A debit is money leaving, and an alert read as money in
+   * would mark somebody's order paid for the shop's own spending. The
+   * subject says nothing ("Transaction Notification"), so this is read from
+   * the body.
+   */
+  if (/\bCREDIT transaction\b/i.test(flat)) {
+    const money = flat.match(/\bAmount\s*:\s*NGN\s*([\d,]+(?:\.\d{2})?)/i);
+    const amount = money ? toNaira(money[1]) : null;
+    if (amount !== null) {
+      const described = flat.match(/\bDescription\s*:\s*(.+?)\s+(?:Amount|Value Date)\s*:/i);
+      // The long reference number the bank puts in front is theirs, not
+      // anything the payer wrote.
+      const narration = tidyName(
+        (described?.[1] ?? "").replace(/^\d{8,}[-\s]*/, "").replace(/\s*\.\s*$/, "")
+      );
+      return { amount, payer: narration, narration };
+    }
+  }
 
   /*
    * Name-shaped characters only, rather than anything that is not a full
@@ -190,6 +217,10 @@ export function likelyOrders(
    *  where there are none to read, which changes nothing today. */
   words = ""
 ): Candidate[] {
+  // Where the bank passes the narration on, that is all that is searched.
+  // A whole letter has balances, times and a branch code in it, any of which
+  // is somebody's order number.
+  if (alert.narration !== undefined) words = alert.narration;
   return orders
     .filter((order) => Number(order.total) === alert.amount)
     .map((order) => ({

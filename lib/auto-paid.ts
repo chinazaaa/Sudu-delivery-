@@ -46,7 +46,7 @@ export async function maybeMarkPaid(letter: {
       .update({
         status: "paid",
         paid_at: new Date().toISOString(),
-        payment_ref: `Catlog · ${said.payer}, automatic`.slice(0, 120),
+        payment_ref: `Bank alert · ${said.payer}, automatic`.slice(0, 120),
       })
       .eq("id", one.id)
       // Still pending at the moment of writing, so two alerts arriving

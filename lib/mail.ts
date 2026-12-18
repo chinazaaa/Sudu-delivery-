@@ -36,9 +36,22 @@ export const ALERTS_AT = process.env.MAIL_ALERTS_AT || "payments@sudu.store";
  * whatever the forwarding did to it, and none of those is a thing to sort
  * on; the address it was sent to is the decision the shop made.
  */
-export function isAlert(to: string): boolean {
+export function isAlert(to: string, text = ""): boolean {
   const at = ALERTS_AT.toLowerCase();
-  return at !== "" && String(to ?? "").toLowerCase().includes(at);
+  return (at !== "" && String(to ?? "").toLowerCase().includes(at)) || fromGtb(text);
+}
+
+/**
+ * A GTBank transaction notification, by what it says about itself.
+ *
+ * Forwarded by hand to the ordinary address, it would otherwise sit among
+ * the letters, where nobody is looking for money. This only decides which
+ * list it is shown in. Marking an order paid still needs it to have been
+ * sent to the alerts address, because anybody can email the public one a
+ * paragraph that looks like a bank.
+ */
+export function fromGtb(text: string): boolean {
+  return /Guaranty Trust Bank electronic Notification Service|\bGeNS\b/i.test(String(text ?? ""));
 }
 
 export type Attachment = {
@@ -122,12 +135,12 @@ export async function everything(limit = 200): Promise<Letter[]> {
 
 /** Letters somebody wrote. Alerts are their own list. */
 export async function inbox(limit = 200): Promise<Letter[]> {
-  return (await everything(limit)).filter((one) => !isAlert(one.to));
+  return (await everything(limit)).filter((one) => !isAlert(one.to, one.text));
 }
 
 /** Forwarded bank alerts, newest first. */
 export async function alerts(limit = 200): Promise<Letter[]> {
-  return (await everything(limit)).filter((one) => isAlert(one.to));
+  return (await everything(limit)).filter((one) => isAlert(one.to, one.text));
 }
 
 export async function oneLetter(id: string): Promise<Letter | null> {

@@ -131,14 +131,15 @@ async function tell(row: {
     // it is the shape of a loop.
     if (/@sudu\.store\b/i.test(row.from_addr)) return;
 
-    const alert = isAlert(row.to_addr);
+    const alert = isAlert(row.to_addr, row.text_body);
+    const toAlerts = isAlert(row.to_addr);
     const subject = row.subject.trim() || "(no subject)";
     const who = senderName(row.from_addr) || "Somebody";
 
     // Where the shop has asked for it, and only where exactly one unpaid
     // order matches the amount exactly. Said on the push rather than done
     // quietly: a payment marking itself is a thing to be told about.
-    const marked = alert ? await maybeMarkPaid(row) : null;
+    const marked = toAlerts ? await maybeMarkPaid(row) : null;
 
     await tellAdmin({
       title: marked ? `Paid: ${marked.marked}` : alert ? "Payment alert" : who,

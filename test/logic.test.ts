@@ -3290,6 +3290,46 @@ test("a Catlog alert is read for its amount and who paid", () => {
   assert.equal(readAlert("", ""), null);
 });
 
+test("a GTBank credit is read, with the narration it carries", () => {
+  const body = [
+    "Dear  * SUDU DELIVERY *",
+    "*Guaranty Trust Bank electronic Notification Service (GeNS)*",
+    "We wish to inform you that a CREDIT transaction occurred on your account",
+    "with us.",
+    "Account Number : ******0000",
+    "Transaction Location : 205",
+    "Description : 000036261218092359492882394610-PIZZA-1096-ADA",
+    "OBI .",
+    "Amount : NGN 22550",
+    "Value Date : 2026-12-18",
+    "Current Balance",
+    ":",
+    "NGN  62685.18",
+  ].join("\n");
+  const said = readAlert("Fwd: Transaction Notification", body);
+  assert.equal(said?.amount, 22550);
+  assert.equal(said?.narration, "PIZZA-1096-ADA OBI");
+  // A debit is money leaving, never somebody's payment.
+  assert.equal(readAlert("", body.replace("CREDIT", "DEBIT")), null);
+
+  const order = (id: string, no: number, name: string) => ({
+    id,
+    order_no: no,
+    customer_name: name,
+    total: 22550,
+    created_at: "2026-12-18T08:00:00Z",
+  });
+  const found = likelyOrders(said!, [order("a", 205, "Someone Else"), order("b", 1096, "Ada")]);
+  // The order number typed into the transfer wins, and the branch code and
+  // balance in the rest of the letter are not read as order numbers.
+  assert.equal(found[0].id, "b");
+  assert.equal(found[0].named, true);
+  assert.equal(found[1].named, false);
+
+  assert.equal(isAlert("hello@sudu.store", body), true);
+  assert.equal(isAlert("hello@sudu.store", "Hello there"), false);
+});
+
 test("an alert suggests the orders it could be, best first", () => {
   const alert = { amount: 11700, payer: "BEST ETI-INYENE IDONGESIT" };
   const orders = [

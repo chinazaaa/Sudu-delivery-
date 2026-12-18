@@ -97,7 +97,7 @@ export default function AlertCard({
             <input type="hidden" name="order_id" value={one.id} />
             {/* What the alert said, kept on the order so the books can say
                 where the figure came from. */}
-            <input type="hidden" name="payment_ref" value={`Catlog · ${payer}`} />
+            <input type="hidden" name="payment_ref" value={`Bank alert · ${payer}`} />
             <span className="min-w-0 flex-1">
               <Link
                 href={`/admin/orders/${one.id}`}
