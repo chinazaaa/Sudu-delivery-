@@ -1,3 +1,4 @@
+import CopyText from "@/components/CopyText";
 import PageHeader from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -387,6 +388,12 @@ async function orderPage(id: string, said: string) {
         >
           WhatsApp
         </a>
+        {/* The number as plain digits, to paste to a rider or a driver. */}
+        <CopyText
+          value={order.customer_phone}
+          label="Copy number"
+          look="btn-admin min-h-[48px] flex-1"
+        />
       </div>
 
       {/* Wrong number on the order: put the right one in and everything of
