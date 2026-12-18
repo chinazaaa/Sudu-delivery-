@@ -398,7 +398,16 @@ async function orderPage(id: string, said: string) {
       {/* Who and where, the way it is sent to a rider: number, name, hostel. */}
       <div className="mb-3 lg:hidden">
         <CopyText
-          value={riderDetails(order.customer_phone, order.customer_name, order.hostel)}
+          value={riderDetails(
+            order.customer_phone,
+            order.customer_name,
+            order.hostel,
+            order.lines.map((line) => {
+              const choose = line.choices.length ? ` (${line.choices.join(", ")})` : "";
+              const from = line.restaurant ? ` from ${line.restaurant}` : "";
+              return `${line.qty}x ${line.name}${choose}${from}`;
+            })
+          )}
           label="Copy details for the rider"
           look="btn-admin min-h-[48px] w-full"
         />
@@ -1520,8 +1529,8 @@ function localBox(iso: string | null): string {
 }
 
 
-/** "+234 808 034 3904", the name in capitals, then the hostel. */
-function riderDetails(phone: string, name: string, hostel: string): string {
+/** "+234 808 034 3904", the name in capitals, the hostel, then what to pick up. */
+function riderDetails(phone: string, name: string, hostel: string, items: string[] = []): string {
   const digits = String(phone ?? "").replace(/\D/g, "");
   const local = /^0\d{10}$/.test(digits) ? digits.slice(1) : /^234\d{10}$/.test(digits) ? digits.slice(3) : "";
   const number = local
@@ -1532,6 +1541,7 @@ function riderDetails(phone: string, name: string, hostel: string): string {
     number,
     String(name ?? "").trim().toUpperCase(),
     /hostel/i.test(place) || place === "" ? place : `${place} hostel`,
+    items.join("\n"),
   ]
     .filter(Boolean)
     .join("\n\n");
