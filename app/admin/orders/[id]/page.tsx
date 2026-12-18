@@ -395,6 +395,14 @@ async function orderPage(id: string, said: string) {
           look="btn-admin min-h-[48px] flex-1"
         />
       </div>
+      {/* Who and where, the way it is sent to a rider: number, name, hostel. */}
+      <div className="mb-3 lg:hidden">
+        <CopyText
+          value={riderDetails(order.customer_phone, order.customer_name, order.hostel)}
+          label="Copy details for the rider"
+          look="btn-admin min-h-[48px] w-full"
+        />
+      </div>
 
       {/* Wrong number on the order: put the right one in and everything of
           theirs moves to it. */}
@@ -1509,4 +1517,22 @@ function localBox(iso: string | null): string {
 
   const of = (type: string) => parts.find((one) => one.type === type)?.value ?? "";
   return `${of("year")}-${of("month")}-${of("day")}T${of("hour")}:${of("minute")}`;
+}
+
+
+/** "+234 808 034 3904", the name in capitals, then the hostel. */
+function riderDetails(phone: string, name: string, hostel: string): string {
+  const digits = String(phone ?? "").replace(/\D/g, "");
+  const local = /^0\d{10}$/.test(digits) ? digits.slice(1) : /^234\d{10}$/.test(digits) ? digits.slice(3) : "";
+  const number = local
+    ? `+234 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`
+    : String(phone ?? "").trim();
+  const place = String(hostel ?? "").trim();
+  return [
+    number,
+    String(name ?? "").trim().toUpperCase(),
+    /hostel/i.test(place) || place === "" ? place : `${place} hostel`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
