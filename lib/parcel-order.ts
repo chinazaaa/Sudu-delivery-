@@ -3,7 +3,7 @@ import { emailAdmins } from "./email";
 import { renderEmail, renderText, type Block } from "./email-html";
 import { naira } from "./money";
 import { siteUrl } from "./admin-templates";
-import { safeSettings } from "./settings";
+import { cardOn, safeSettings } from "./settings";
 import { isReturningCustomer } from "./orders";
 import { realPromoter } from "./promoters";
 import { lagosInstant, lagosToday } from "./time";
@@ -215,6 +215,9 @@ export async function placeParcel(input: ParcelInput): Promise<ParcelResult> {
     return { ok: false, error: "Could not start that one. Try again in a moment." };
   }
 
+  // Card only while the shop has it on.
+  const method = cardOn(await safeSettings()) ? input.paymentMethod : "transfer";
+
   // Nothing is bought, so there is no food to charge for: the fee is the
   // whole of it.
   const { data: order, error } = await db()
@@ -229,8 +232,8 @@ export async function placeParcel(input: ParcelInput): Promise<ParcelResult> {
       discount: 0,
       total: fee,
       status: "pending",
-      payment_method: input.paymentMethod,
-      ...(input.paymentMethod === "card" && input.payCurrency
+      payment_method: method,
+      ...(method === "card" && input.payCurrency
         ? { pay_currency: input.payCurrency }
         : {}),
       customer_note: input.note.trim(),

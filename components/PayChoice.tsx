@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { useCardOn } from "./CardPolicy";
+
 /**
  * How somebody is paying, asked the same way wherever it is asked.
  *
@@ -22,6 +25,11 @@ export default function PayChoice({
   money?: string;
   onMoney?: (next: string) => void;
 }) {
+  const cardOn = useCardOn();
+  // A card saved from last time, with card switched off since.
+  useEffect(() => {
+    if (!cardOn && value === "card") onChange("transfer");
+  }, [cardOn, value, onChange]);
   return (
     <div className="space-y-2">
       <p className="text-sm font-bold text-ink">How are you paying? Transfer or card</p>
@@ -35,7 +43,9 @@ export default function PayChoice({
             ],
             ["card", "Card", "We send the link to your WhatsApp. Pay it there."],
           ] as const
-        ).map(([way, title, detail]) => (
+        )
+          .filter(([way]) => cardOn || way !== "card")
+          .map(([way, title, detail]) => (
           <button
             key={way}
             type="button"

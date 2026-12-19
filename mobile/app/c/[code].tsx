@@ -268,7 +268,9 @@ export default function LinkScreen() {
               ["transfer", "Bank transfer"],
               ["card", "Card link"],
             ] as const
-          ).map(([value, label]) => (
+          )
+            .filter(([value]) => view.cardOn !== false || value !== "card")
+            .map(([value, label]) => (
             <Pressable
               key={value}
               onPress={() => setMethod(value)}

@@ -10,6 +10,7 @@ import OfferNudge from "@/components/OfferNudge";
 import GroupBar from "@/components/GroupBar";
 import GroupSync from "@/components/GroupSync";
 import Frame from "@/components/Frame";
+import { CardPolicy } from "@/components/CardPolicy";
 import ShopOnly from "@/components/ShopOnly";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -19,6 +20,7 @@ import { actingAs, customerDetails } from "@/lib/customer-auth";
 import { stopOrderingAs } from "@/app/admin/actions";
 import { offerNudge, publicOffer } from "@/lib/coupons";
 import {
+  cardOn,
   googleLinks,
   googleTagId,
   instagramLink,
@@ -520,7 +522,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             on a wide screen that hole was most of a screen of nothing. */}
         {/* The shop's column, except on the pages that draw their own edge
             to edge: admin's rail and the promoter's bar. */}
-        <Frame>{children}</Frame>
+        <CardPolicy on={cardOn(settings)}>
+          <Frame>{children}</Frame>
+        </CardPolicy>
         <ShopOnly>
           {showFooter && (
             <SiteFooter

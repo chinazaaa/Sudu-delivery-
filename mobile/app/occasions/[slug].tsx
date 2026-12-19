@@ -189,7 +189,7 @@ export default function OccasionScreen() {
         phone,
         hostel,
         paymentMethod: pays,
-        payCurrency: pays === "card" ? money : "",
+        payCurrency: pays === "card" && data?.cardOn !== false ? money : "",
         repeat: again ? howOften : "",
         repeatNote: again ? whenSuits.trim() : "",
         customerNote: note,
@@ -698,7 +698,9 @@ export default function OccasionScreen() {
                   ["transfer", "Bank transfer"],
                   ["card", "Card"],
                 ] as const
-              ).map(([value, label]) => (
+              )
+                .filter(([value]) => data?.cardOn !== false || value !== "card")
+                .map(([value, label]) => (
                 <Pressable
                   key={value}
                   onPress={() => setPays(value)}

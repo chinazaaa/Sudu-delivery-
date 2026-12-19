@@ -1785,6 +1785,9 @@ async function insertOrder(args: {
   lines: PricedLine[];
 }): Promise<string | null> {
   const total = Math.max(0, args.subtotal_food + args.fee - args.discount);
+  // Whatever a page or an old app sends, card is only taken while the shop
+  // has it switched on.
+  const method = cardOn(await safeSettings()) ? args.payment_method : "transfer";
 
   const { data: order, error } = await db()
     .from("orders")
@@ -1800,7 +1803,7 @@ async function insertOrder(args: {
       coupon_code: args.coupon_code,
       group_id: args.group_id,
       for_name: args.for_name,
-      payment_method: args.payment_method,
+      payment_method: method,
       customer_note: args.customer_note,
       shared_with: args.shared_with ?? null,
       status: "pending",
@@ -1811,7 +1814,7 @@ async function insertOrder(args: {
       ...(args.source ? { source: args.source } : {}),
       ...(args.cameFrom ? { came_from: args.cameFrom } : {}),
       ...(args.via ? { via: args.via } : {}),
-      ...(args.pay_currency ? { pay_currency: args.pay_currency } : {}),
+      ...(args.pay_currency && method === "card" ? { pay_currency: args.pay_currency } : {}),
     })
     .select("id")
     .single();

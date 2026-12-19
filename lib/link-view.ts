@@ -1,3 +1,4 @@
+import { cardOn, safeSettings } from "./settings";
 import { db } from "./supabase";
 import { priceLines } from "./orders";
 import { getCheckoutLink, type CheckoutLink } from "./checkout-links";
@@ -42,6 +43,8 @@ export type LinkView = {
     food: number;
   }[];
   hasCardLink: boolean;
+  /** False where the shop has stopped taking card. */
+  cardOn: boolean;
 };
 
 export type LinkProblem = { error: string; stopped?: boolean };
@@ -150,6 +153,7 @@ export async function linkView(code: string): Promise<LinkView | LinkProblem> {
     swaps: await freeSwaps(link.lines),
     instead: await instead(link),
     hasCardLink: link.payment_link !== "",
+    cardOn: cardOn(await safeSettings()),
   };
 }
 

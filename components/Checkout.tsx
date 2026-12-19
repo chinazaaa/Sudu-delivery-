@@ -59,6 +59,7 @@ import FillDetails from "@/components/FillDetails";
 import KeepCart from "@/components/KeepCart";
 import { countdown, runDateLabel } from "@/lib/time";
 import { waLink } from "@/lib/whatsapp";
+import { useCardOn } from "@/components/CardPolicy";
 import {
   dayAfter,
   dayOfChoice,
@@ -164,7 +165,7 @@ export default function Checkout({
   sentBy = "",
   sentByName = "",
   monies = [],
-  cardOn = true,
+  cardOn: cardOnProp,
   iceItemId = "",
   whatsapp = "",
 }: {
@@ -231,6 +232,8 @@ export default function Checkout({
   /** What to call them, so a discount says whose doing it was. */
   sentByName?: string;
 }) {
+  const cardPolicy = useCardOn();
+  const cardOn = cardOnProp ?? cardPolicy;
   const cart = useCart();
   const { people } = usePeople();
 

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useCardOn } from "@/components/CardPolicy";
 
 import { orderBox, type BoxOrderState } from "@/app/collections/actions";
 import type { BoxView, WhenOption } from "@/lib/box-view";
@@ -114,7 +115,10 @@ export default function OccasionBoxes({
      for the buyer, which is the quieter half of the time. */
   const [forSomeone, setForSomeone] = useState(false);
   const [block, setBlock] = useState(me?.hostel ?? "");
-  const [pay, setPay] = useState<"transfer" | "card">(me?.paymentMethod ?? "transfer");
+  const cardOn = useCardOn();
+  const [pay, setPay] = useState<"transfer" | "card">(
+    cardOn ? me?.paymentMethod ?? "transfer" : "transfer"
+  );
   const [money, setMoney] = useState("");
 
   // Sooner than the shop can comfortably find it, buy it and pack it. It
@@ -697,7 +701,9 @@ export default function OccasionBoxes({
                   ["transfer", "Bank transfer", "Account details next, with a four-digit number for the narration."],
                   ["card", "Card", "We send the link to your WhatsApp after you order."],
                 ] as const
-              ).map(([value, title, detail]) => (
+              )
+                .filter(([value]) => cardOn || value !== "card")
+                .map(([value, title, detail]) => (
                 <label
                   key={value}
                   className="rounded-xl border border-black/10 p-3 text-left has-[:checked]:border-brand has-[:checked]:bg-brand-tint"

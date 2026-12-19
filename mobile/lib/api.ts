@@ -1599,6 +1599,7 @@ export type LinkView = {
     food: number;
   }[];
   hasCardLink: boolean;
+  cardOn?: boolean;
   hostels: string[];
   askUs: string;
 };
