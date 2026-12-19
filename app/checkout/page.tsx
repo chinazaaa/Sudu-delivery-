@@ -5,6 +5,7 @@ import HelpLine from "@/components/HelpLine";
 import { cookies } from "next/headers";
 import {
   activeBands,
+  cardOn,
   hoursByDay,
   safeSettings,
   sameDayPricing,
@@ -133,6 +134,7 @@ export default async function CheckoutPage({
         whatsapp={settings.whatsapp_number ?? ""}
       iceItemId={ice?.itemId ?? ""}
       monies={monies}
+      cardOn={cardOn(settings)}
       batches={views}
       today={lagosToday()}
       adding={adding}

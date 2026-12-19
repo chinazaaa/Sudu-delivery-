@@ -19,7 +19,7 @@ import {
   type WantedQty,
 } from "./order-change";
 import { DAY_NAMES, opensOn, weekdayOf } from "./open-days";
-import { activeBands, hoursByDay, safeSettings, sameDayPricing } from "./settings";
+import { activeBands, cardOn, hoursByDay, safeSettings, sameDayPricing } from "./settings";
 import {
   activePromotion,
   checkCoupon,
@@ -706,7 +706,10 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
       : null;
   const earned = coupon?.ok ? coupon : fromLink?.ok ? fromLink : null;
 
-  const paymentMethod = input.paymentMethod ?? "transfer";
+  // Card is only offered while the shop has it switched on, whatever an old
+  // page or an old app sends.
+  const cardAllowed = cardOn(await safeSettings());
+  const paymentMethod = cardAllowed ? input.paymentMethod ?? "transfer" : "transfer";
   const collectMode = input.collectMode ?? "leader";
 
   // A join is honoured only when that order is really on this run and the run
@@ -1563,6 +1566,7 @@ async function placeSplitGroup(args: {
   /** A promotion pricing the delivery, split between them with a floor. */
   promotion: { code: string; offer: LiveOffer } | null;
 }): Promise<PlaceOrderResult> {
+  const cardAllowed = cardOn(await safeSettings());
   // The leader's own items are keyed by an empty name, not by what they typed
   // in "Your name". Keying by the name collapsed the whole group into one payer
   // whenever a friend happened to share the leader's name.
@@ -1633,7 +1637,11 @@ async function placeSplitGroup(args: {
       for_name: isLeader ? args.name : who,
       // Everyone pays their own share their own way: one friend can send a
       // transfer while another waits for a card link.
-      payment_method: isLeader ? args.paymentMethod : theirs?.pays ?? args.paymentMethod,
+      payment_method: isLeader
+        ? args.paymentMethod
+        : cardAllowed
+          ? theirs?.pays ?? args.paymentMethod
+          : "transfer",
       // The note belongs to whoever wrote it, not to everyone in the group.
       customer_note: isLeader ? args.customerNote : "",
       // The whole group came in through whatever the leader clicked: they

@@ -6,6 +6,7 @@ import { hostelNames } from "@/lib/hostels";
 import { namedPromoters } from "@/lib/promoters";
 import {
   activeBands,
+  cardOn,
   googleLinks,
   hoursByDay,
   safeSettings,
@@ -281,6 +282,7 @@ export async function GET(): Promise<NextResponse> {
       // checkout has asked this all along and the app's never did, so a
       // parent in London reached the last screen and was shown a naira
       // figure and nothing they could pay it with.
+      cardOn: cardOn(settings),
       monies: moniesOn(settings).map((code) => ({
         code,
         label: code === "GBP" ? "Pounds" : "Dollars",

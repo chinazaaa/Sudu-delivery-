@@ -187,7 +187,9 @@ export default function Finalise() {
               ],
               ["card", "Card", "We send the link to your WhatsApp. Pay it there."],
             ] as const
-          ).map(([way, title, detail]) => {
+          )
+            .filter(([way]) => shop?.cardOn !== false || way !== "card")
+            .map(([way, title, detail]) => {
             const on = method === way;
             return (
               <Pressable

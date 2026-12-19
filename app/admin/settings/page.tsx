@@ -20,7 +20,7 @@ import { LEAD_DAYS } from "@/lib/plans";
 import { GROUP_FLOOR, parseBands, SAME_DAY_BANDS, URGENT_EXTRA } from "@/lib/fees";
 import { missingSettings } from "@/lib/health";
 import { muted } from "@/lib/email";
-import { getSettings } from "@/lib/settings";
+import { cardOn, getSettings } from "@/lib/settings";
 import { allAccounts } from "@/lib/banks";
 import {
   PAID_NOTE_DEFAULT,
@@ -456,6 +456,20 @@ export default async function SettingsAdmin() {
               }
             >
               <div className="space-y-3">
+                <div className="soft bg-shell p-3.5">
+                  <input type="hidden" name="card_on__asked" value="1" />
+                  <label className="flex items-center gap-2 text-sm font-bold">
+                    <input
+                      type="checkbox"
+                      name="card_on"
+                      value="on"
+                      defaultChecked={cardOn(settings)}
+                      className="size-5 accent-brand"
+                    />
+                    Offer card payment
+                  </label>
+                  <p className="hint mt-1">Off, and everybody pays by transfer.</p>
+                </div>
                 <div>
                   <label className="label" htmlFor="whatsapp_number">WhatsApp number</label>
                   <input

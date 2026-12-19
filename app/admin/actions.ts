@@ -3597,6 +3597,7 @@ const SETTING_FIELDS = [
 const SETTING_BOOLS = ["show_perk_strip"] as const;
 
 const SETTING_BOXES = [
+  "card_on",
   "shirts_on",
   "books_on",
   "hide_footer",

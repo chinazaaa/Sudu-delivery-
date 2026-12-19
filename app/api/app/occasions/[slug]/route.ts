@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { furthest, soonestStandard } from "@/lib/box-day";
 import { SYMBOL, moniesOn, rateFor } from "@/lib/abroad";
-import { safeSettings } from "@/lib/settings";
+import { cardOn, safeSettings } from "@/lib/settings";
 
 import { boxesOf, isTimed, occasionBySlug } from "@/lib/boxes";
 import { boxViews, whenOptions, type BoxView } from "@/lib/box-view";
@@ -131,6 +131,7 @@ export async function GET(
         timed: isTimed(occasion) && occasion.starts_at === null,
       },
       // What a card link can be made out in, for somebody abroad paying.
+      cardOn: cardOn(settings),
       monies: moniesOn(settings).map((code) => ({
         code,
         label: code === "GBP" ? "Pounds" : "Dollars",

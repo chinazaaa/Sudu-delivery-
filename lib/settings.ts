@@ -37,6 +37,8 @@ export type Settings = {
   bank_account_number: string;
   whatsapp_number: string;
   card_note: string;
+  /** "on" offers paying by card at the checkout. Anything else hides it. */
+  card_on: string;
   instagram_handle: string;
   x_handle: string;
   contact_email: string;
@@ -333,6 +335,7 @@ export const EMPTY: Settings = {
   bank_account_number: "",
   whatsapp_number: "",
   card_note: "",
+  card_on: "on",
   instagram_handle: "",
   x_handle: "",
   contact_email: "hello@sudu.store",
@@ -953,4 +956,9 @@ export function externalUrl(raw: string | null | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/** Whether card payment is offered. Switched in admin under Paying by card. */
+export function cardOn(settings: Pick<Settings, "card_on">): boolean {
+  return settings.card_on !== "off" && settings.card_on !== "";
 }

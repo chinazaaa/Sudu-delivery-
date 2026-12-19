@@ -564,7 +564,7 @@ export default function Checkout() {
           for_name: line.forName || null,
         })),
         paymentMethod: method,
-        payCurrency: method === "card" ? money : "",
+        payCurrency: method === "card" && shop?.cardOn !== false ? money : "",
         heardFrom,
         heardSaid,
         customerNote: note,
@@ -1047,7 +1047,9 @@ export default function Checkout() {
                       ["transfer", "Transfer"],
                       ["card", "Card link"],
                     ] as const
-                  ).map(([value, label]) => (
+                  )
+                    .filter(([value]) => shop?.cardOn !== false || value !== "card")
+                    .map(([value, label]) => (
                     <Pressable
                       key={value}
                       onPress={() => people.update(friend.name, { pays: value })}
@@ -1146,7 +1148,9 @@ export default function Checkout() {
             ["transfer", "Bank transfer", "Account details on the next screen, with a number to put in the narration."],
             ["card", "Card", "We send the link to your WhatsApp after you order."],
           ] as const
-        ).map(([value, title, detail]) => (
+        )
+          .filter(([value]) => shop?.cardOn !== false || value !== "card")
+          .map(([value, title, detail]) => (
           <Pressable
             key={value}
             onPress={() => setMethod(value)}

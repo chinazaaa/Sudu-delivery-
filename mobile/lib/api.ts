@@ -419,6 +419,8 @@ export type Shop = {
   /** The currencies a card link can be made out in, for somebody abroad
    *  paying. Older servers send none, and then the question is not asked. */
   monies?: { code: string; label: string; symbol: string; rate: number }[];
+  /** False where the shop has stopped offering card. Absent on an older server. */
+  cardOn?: boolean;
   /** The bag of ice block that goes with ice cream, and the items that
    *  need one. The shop puts it in the cart and takes it out again; it is
    *  never offered and never removed by hand. Absent on an older server,
@@ -940,6 +942,8 @@ export const api = {
        *  day rather than put on a run, and a phone's clock is anybody's. */
       day?: { soonest: string; latest: string; timed: boolean };
       monies?: { code: string; label: string; symbol: string; rate: number }[];
+      /** False where the shop has stopped offering card. */
+      cardOn?: boolean;
       hostels: string[];
       promoters: { code: string; name: string }[];
       note: string;
@@ -1163,6 +1167,8 @@ export type Shelf = {
   promoters?: { code: string; name: string }[];
   /** The currencies a card link can be made out in, for somebody abroad. */
   monies?: { code: string; label: string; symbol: string; rate: number }[];
+  /** False where the shop has stopped offering card. Absent on an older server. */
+  cardOn?: boolean;
 };
 
 /** Delivery is priced by how many containers travel, exactly as on the web. */

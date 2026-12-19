@@ -164,6 +164,7 @@ export default function Checkout({
   sentBy = "",
   sentByName = "",
   monies = [],
+  cardOn = true,
   iceItemId = "",
   whatsapp = "",
 }: {
@@ -213,6 +214,8 @@ export default function Checkout({
   /** The currencies somebody abroad can be sent a card link in. Empty
    *  unless the shop has switched it on and set a rate. */
   monies?: { code: string; label: string; symbol: string; rate: number }[];
+  /** Card is only offered while the shop has it switched on. */
+  cardOn?: boolean;
   /** The blocks the admin delivers to. Empty means anything typed is allowed. */
   hostels: string[];
   /** Buy one get one free, as the counters are running it today. */
@@ -647,7 +650,7 @@ export default function Checkout({
       ""
   );
 
-  const [method, setMethod] = useState<"transfer" | "card">(you?.paymentMethod ?? "transfer");
+  const [method, setMethod] = useState<"transfer" | "card">(cardOn ? you?.paymentMethod ?? "transfer" : "transfer");
   // Empty is naira, which is nearly every order. Cleared whenever somebody
   // goes back to a transfer, so a currency cannot ride along on an order
   // that is not being paid by card at all.
@@ -773,7 +776,7 @@ export default function Checkout({
         if (saved?.name) setName((current) => current || saved.name);
         if (saved?.phone) setPhone((current) => current || saved.phone);
         if (saved?.hostel) setHostel((current) => current || saved.hostel);
-        if (saved?.method === "card" || saved?.method === "transfer") {
+        if ((cardOn && saved?.method === "card") || saved?.method === "transfer") {
           setMethod(saved.method);
         }
       }
@@ -2308,7 +2311,7 @@ export default function Checkout({
                           <span className="text-sm font-semibold text-muted">
                             {person.name} pays by
                           </span>
-                          {(["transfer", "card"] as const).map((way) => (
+                          {(cardOn ? (["transfer", "card"] as const) : (["transfer"] as const)).map((way) => (
                             <button
                               key={way}
                               type="button"
@@ -2659,7 +2662,9 @@ export default function Checkout({
               // wording read as a chore before they had even ordered.
               ["card", "Card", "We send the link to your WhatsApp after you order. Pay it there."],
             ] as const
-          ).map(([value, title, detail]) => (
+          )
+            .filter(([value]) => cardOn || value !== "card")
+            .map(([value, title, detail]) => (
             <button
               key={value}
               type="button"
