@@ -436,7 +436,7 @@ export default function OccasionBoxes({
                       </span>
                       <span className="shrink-0 font-semibold">
                         {box.contents.length > 0
-                          ? `${naira(box.food + moved(box, swaps))} + delivery`
+                          ? `${naira(box.food + moved(box, swaps))} + delivery fee`
                           : naira(box.food + box.runFee + moved(box, swaps))}
                       </span>
                     </label>
@@ -498,7 +498,7 @@ export default function OccasionBoxes({
                     </span>{" "}
                     <span className="text-muted">
                       {(box.contents.length > 0
-                        ? "+ delivery, which depends on where it is going. "
+                        ? "+ delivery fee. "
                         : "delivery in it. ") +
                         (anyDay
                           ? "We message you to agree the day."

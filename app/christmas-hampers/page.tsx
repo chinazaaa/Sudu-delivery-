@@ -316,7 +316,7 @@ export default async function ChristmasHampersPage() {
                       {naira(one.contents.length > 0 ? one.food : one.food + one.runFee)}
                       <span className="font-semibold text-ink/60">
                         {one.contents.length > 0
-                          ? " + delivery, by location"
+                          ? " + delivery fee"
                           : " · delivery included"}
                       </span>
                     </span>
