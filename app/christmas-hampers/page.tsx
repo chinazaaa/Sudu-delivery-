@@ -313,9 +313,11 @@ export default async function ChristmasHampersPage() {
                       {one.name}
                     </span>
                     <span className="font-bold text-brand">
-                      {naira(one.food + one.runFee)}
+                      {naira(one.contents.length > 0 ? one.food : one.food + one.runFee)}
                       <span className="font-semibold text-ink/60">
-                        {" "}· delivery included
+                        {one.contents.length > 0
+                          ? ` + ${naira(one.runFee)} delivery`
+                          : " · delivery included"}
                       </span>
                     </span>
                     {/* The contents, said plainly. It is the only question

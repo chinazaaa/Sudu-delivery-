@@ -268,8 +268,8 @@ export default function OccasionBoxes({
                     {one.name}
                   </span>
                   <span className="block text-xs text-muted">
-                    {howMany} thing{howMany === 1 ? "" : "s"} in it · delivery in
-                    the price
+                    {howMany} thing{howMany === 1 ? "" : "s"} in it
+                    {one.contents.length > 0 ? "" : " · delivery in the price"}
                   </span>
 
                   <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-1.5">
@@ -435,11 +435,9 @@ export default function OccasionBoxes({
                         </span>
                       </span>
                       <span className="shrink-0 font-semibold">
-                        {naira(
-                          box.food +
-                            box.runFee +
-                            moved(box, swaps)
-                        )}
+                        {box.contents.length > 0
+                          ? `${naira(box.food + moved(box, swaps))} + delivery`
+                          : naira(box.food + box.runFee + moved(box, swaps))}
                       </span>
                     </label>
                   ))}
@@ -494,14 +492,19 @@ export default function OccasionBoxes({
                 ) : (
                   <p className="text-sm">
                     <span className="font-extrabold">
-                      {naira(box.food + box.runFee + moved(box, swaps))}
+                      {box.contents.length > 0
+                        ? naira(box.food + moved(box, swaps))
+                        : naira(box.food + box.runFee + moved(box, swaps))}
                     </span>{" "}
                     <span className="text-muted">
-                      {anyDay
-                        ? "delivery in it. We message you to agree the day."
-                        : rush
-                          ? `delivery in it. Sooner than ${STANDARD_DAYS} days, so we will confirm we can pack it in time.`
-                          : "delivery in it."}
+                      {(box.contents.length > 0
+                        ? `+ ${naira(box.runFee)} delivery = ${naira(box.food + box.runFee + moved(box, swaps))}. `
+                        : "delivery in it. ") +
+                        (anyDay
+                          ? "We message you to agree the day."
+                          : rush
+                            ? `Sooner than ${STANDARD_DAYS} days, so we will confirm we can pack it in time.`
+                            : "")}
                     </span>
                   </p>
                 )}

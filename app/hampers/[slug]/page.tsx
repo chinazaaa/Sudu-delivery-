@@ -178,7 +178,9 @@ export default async function HamperPage({
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="ticket bg-volt px-2.5 py-1.5 text-ink">
-              {naira(costs(view))} · delivery in it
+              {view.contents.length > 0
+                ? `${naira(view.food)} + ${naira(view.runFee)} delivery`
+                : `${naira(costs(view))} · delivery in it`}
             </span>
             {view.serves !== "" && (
               <span className="ticket border-2 border-shell px-2.5 py-1.5">
