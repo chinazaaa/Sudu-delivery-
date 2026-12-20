@@ -168,8 +168,9 @@ export default function OccasionScreen() {
   // car of its own costs. Worked out off dates the server sent.
   const rush = mode === "day" && wantedOn !== "" && soonest !== "" && wantedOn < soonest;
   const priceOf = (one: BoxView) => {
-    const fee =
-      mode === "car" ? (car && !car.onARun ? one.carFee : one.runFee) : rush ? one.carFee : one.runFee;
+    const fee = one.packaged
+      ? 0
+      : mode === "car" ? (car && !car.onARun ? one.carFee : one.runFee) : rush ? one.carFee : one.runFee;
     return one.food + fee + (one === box ? moved(one) : 0);
   };
 
@@ -331,7 +332,10 @@ export default function OccasionScreen() {
             <Text style={{ fontSize: 17, fontFamily: F.bodyBold, color: T.ink, flex: 1 }}>
               {one.name}
             </Text>
-            <Display size={24}>{naira(priceOf(one))}</Display>
+            <Display size={24}>
+              {naira(priceOf(one))}
+              {one.packaged ? " + delivery fee" : ""}
+            </Display>
           </View>
           {one.serves !== "" && <Text style={{ color: T.muted }}>{one.serves}</Text>}
           {/* A list, not a paragraph. Twenty things separated by dots is
@@ -525,7 +529,7 @@ export default function OccasionScreen() {
                       </Text>
                     </View>
                     <Text style={{ fontFamily: F.bodyBold, color: T.ink }}>
-                      {naira(box.food + (one.onARun ? box.runFee : box.carFee) + moved(box))}
+                      {naira(box.food + (box.packaged ? 0 : one.onARun ? box.runFee : box.carFee) + moved(box))}
                     </Text>
                   </Pressable>
                 ))}
@@ -586,11 +590,13 @@ export default function OccasionScreen() {
                 <Text style={{ color: T.ink, marginTop: 10 }}>
                   <Text style={{ fontFamily: F.bodyBold }}>{naira(priceOf(box))}</Text>
                   <Text style={{ color: T.muted }}>
-                    {mode === "any"
-                      ? " delivery in it. We message you to agree the day."
-                      : rush
-                        ? " delivery in it, at the rush price."
-                        : " delivery in it."}
+                    {box.packaged
+                      ? " + delivery fee. We confirm the delivery fee once we check with our delivery riders."
+                      : mode === "any"
+                        ? " delivery in it. We message you to agree the day."
+                        : rush
+                          ? " delivery in it, at the rush price."
+                          : " delivery in it."}
                   </Text>
                 </Text>
               </>
@@ -855,7 +861,7 @@ export default function OccasionScreen() {
             }}
           >
             <Text style={{ color: "#fff", fontFamily: F.bodyBold, fontSize: 16 }}>
-              {busy ? "Placing…" : `Order this box · ${naira(priceOf(box))}`}
+              {busy ? "Placing…" : box.packaged ? "Order this hamper" : `Order this box · ${naira(priceOf(box))}`}
             </Text>
           </Pressable>
         </>

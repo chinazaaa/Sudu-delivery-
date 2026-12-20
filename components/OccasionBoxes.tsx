@@ -498,7 +498,7 @@ export default function OccasionBoxes({
                     </span>{" "}
                     <span className="text-muted">
                       {(box.contents.length > 0
-                        ? "+ delivery fee. "
+                        ? "+ delivery fee. We confirm the delivery fee once we check with our delivery riders. "
                         : "delivery in it. ") +
                         (anyDay
                           ? "We message you to agree the day."

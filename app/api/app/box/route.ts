@@ -152,7 +152,8 @@ export async function POST(request: Request): Promise<NextResponse> {
           giftName === "" && giftPhone === ""
             ? undefined
             : { name: giftName, phone: giftPhone },
-        fixedFee: fee,
+        // A hamper has none: it is put on by hand once the address is known.
+        fixedFee: box!.contents.length > 0 ? 0 : fee,
         boxId: box!.id,
       });
 

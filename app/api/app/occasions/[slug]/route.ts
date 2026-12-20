@@ -73,6 +73,8 @@ export async function GET(
         ? one
         : {
             ...one,
+            // Priced without delivery, which is put on by hand afterwards.
+            packaged: true,
             lines: one.contents.map((said, at) => ({
               id: `c${at}`,
               name: said,
