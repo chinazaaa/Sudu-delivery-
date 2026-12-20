@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { db } from "@/lib/supabase";
 import { cookies } from "next/headers";
 
 import { boxBySlug, isTimed } from "@/lib/boxes";
@@ -85,7 +86,14 @@ export default async function HamperPage({
 }) {
   const { slug } = await params;
   const hit = await found(slug);
-  if (!hit) notFound();
+  if (!hit) {
+    // A hamper that has been replaced still has links out there and pages in
+    // search engines. It sends them to the hampers that are on now, which is
+    // kinder than a dead end and keeps what the old address earned.
+    const { data: gone } = await db().from("boxes").select("id").eq("slug", slug).maybeSingle();
+    if (gone) permanentRedirect("/christmas-hampers");
+    notFound();
+  }
 
   const { box, occasion, view } = hit;
   const signedIn = await currentCustomer();
