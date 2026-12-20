@@ -42,6 +42,18 @@ export default async function BoxShelf({
   const boxes = await boxesAcross(mine.map((one) => one.id));
   const from = await cheapestBoxes(boxes);
 
+  // A shelf of hampers is quoted without delivery, which depends on where it
+  // is going. The price below is the food alone, and the card says so.
+  const packaged = new Set<string>();
+  for (const one of mine) {
+    const meals = boxes.filter((box) => box.occasion_id === one.id && !box.is_extra);
+    const price = from.get(one.id);
+    if (meals.length > 0 && price !== undefined && meals.every((box) => box.contents.length > 0)) {
+      packaged.add(one.id);
+      from.set(one.id, price - Math.min(...meals.map((box) => box.run_fee)));
+    }
+  }
+
   const counts = new Map<string, number>();
   for (const box of boxes) {
     if (box.is_extra) continue;
@@ -127,7 +139,7 @@ export default async function BoxShelf({
               </span>
               <span className="flex flex-wrap items-center justify-between gap-3">
                 <span className="font-semibold">
-                  {said(counts.get(lead.id) ?? 0, from.get(lead.id))}
+                  {said(counts.get(lead.id) ?? 0, from.get(lead.id), packaged.has(lead.id))}
                 </span>
                 <span className="flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 font-bold">
                   See the boxes <span aria-hidden>→</span>
@@ -155,7 +167,7 @@ export default async function BoxShelf({
                 </span>
               )}
               <span className="mt-auto font-semibold text-volt">
-                {said(counts.get(second.id) ?? 0, from.get(second.id))}
+                {said(counts.get(second.id) ?? 0, from.get(second.id), packaged.has(second.id))}
               </span>
             </Link>
           )}
@@ -184,7 +196,9 @@ export default async function BoxShelf({
 
                 <span className="mt-auto flex items-end justify-between gap-3 border-t-2 border-dashed border-line pt-3">
                   <span className="flex flex-col">
-                    <span className="ticket text-muted">From · delivery in it</span>
+                    <span className="ticket text-muted">
+                      {packaged.has(one.id) ? "From · plus delivery" : "From · delivery in it"}
+                    </span>
                     <span className="font-display text-[30px] font-extrabold leading-none">
                       {price === undefined ? "—" : naira(price)}
                     </span>
@@ -241,8 +255,9 @@ export default async function BoxShelf({
 }
 
 /** "4 boxes from ₦24,200 · delivery in it", or as much of it as is true. */
-function said(count: number, price: number | undefined): string {
+function said(count: number, price: number | undefined, plusDelivery = false): string {
   const boxes = count === 1 ? "One box" : `${count} boxes`;
+  if (plusDelivery) return price === undefined ? boxes : `${boxes} from ${naira(price)} + delivery`;
   if (price === undefined) return `${boxes} · delivery in it`;
   return `${boxes} from ${naira(price)} · delivery in it`;
 }

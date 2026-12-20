@@ -161,7 +161,9 @@ export default async function BoxDetail({
               </span>
             )}
             <span className="ticket bg-volt px-2.5 py-1.5 text-ink">
-              Delivery in every box
+              {views.some((one) => one.contents.length > 0)
+                ? "Delivery by location"
+                : "Delivery in every box"}
             </span>
             <span className="ticket border-2 border-shell px-2.5 py-1.5">
               Fully customisable
