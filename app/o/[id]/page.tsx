@@ -1,3 +1,4 @@
+import FeeWatch from "@/components/FeeWatch";
 import { refundSaid } from "@/lib/refunds";
 import Link from "next/link";
 import { hasReviewedUs } from "@/lib/customer";
@@ -460,6 +461,7 @@ export default async function OrderPage({
       {/* Paying comes first while it is unpaid, and drops away once it is not. */}
       {!paid && feePending && !over && (
         <section className="card space-y-2">
+          <FeeWatch />
           <h2 className="text-lg font-extrabold">Do not pay yet</h2>
           <p className="text-sm">
             We are confirming the delivery fee with our delivery riders. We will message
