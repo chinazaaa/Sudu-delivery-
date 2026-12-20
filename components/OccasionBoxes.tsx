@@ -498,7 +498,7 @@ export default function OccasionBoxes({
                     </span>{" "}
                     <span className="text-muted">
                       {(box.contents.length > 0
-                        ? `+ ${naira(box.runFee)} delivery = ${naira(box.food + box.runFee + moved(box, swaps))}. `
+                        ? "+ delivery, which depends on where it is going. "
                         : "delivery in it. ") +
                         (anyDay
                           ? "We message you to agree the day."
@@ -807,9 +807,11 @@ export default function OccasionBoxes({
           >
             {busy
               ? "Placing…"
-              : `Order this box · ${naira(
-                  box.food + box.runFee + moved(box, swaps)
-                )}`}
+              : box.contents.length > 0
+                ? "Order this hamper"
+                : `Order this box · ${naira(
+                    box.food + box.runFee + moved(box, swaps)
+                  )}`}
           </button>
         </form>
       )}
