@@ -1,4 +1,5 @@
 import CopyText from "@/components/CopyText";
+import { setDeliveryFee } from "@/app/admin/fee-actions";
 import PageHeader from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -412,6 +413,31 @@ async function orderPage(id: string, said: string) {
           look="btn-admin min-h-[48px] w-full"
         />
       </div>
+
+      {/* The delivery fee, put on by hand once the address is known. */}
+      <details className="card mb-3 p-3.5">
+        <summary className="cursor-pointer text-sm font-bold">
+          Delivery fee · {naira(order.fee)}
+        </summary>
+        <form action={setDeliveryFee} className="mt-3 flex items-end gap-2">
+          <input type="hidden" name="order_id" value={order.id} />
+          <input type="hidden" name="back" value={`/admin/orders/${order.id}`} />
+          <div className="min-w-0 flex-1">
+            <label className="label" htmlFor="delivery-fee">What delivery costs</label>
+            <input
+              id="delivery-fee"
+              name="fee"
+              inputMode="numeric"
+              defaultValue={order.fee || ""}
+              placeholder="4000"
+              className="field"
+            />
+          </div>
+          <button type="submit" className="btn-admin min-h-[48px]">
+            Save
+          </button>
+        </form>
+      </details>
 
       {/* Wrong number on the order: put the right one in and everything of
           theirs moves to it. */}
