@@ -162,6 +162,25 @@ export default function Order() {
       {/* A run that has been shopped for cannot take money: paying into it
           now is a refund waiting to happen, so the details come off and the
           screen says so. */}
+      {order.status === "pending" && order.feePending && (
+        <View
+          style={{
+            backgroundColor: T.tint,
+            borderWidth: 2,
+            borderColor: T.ink,
+            borderRadius: T.radius,
+            padding: 14,
+            gap: 8,
+          }}
+        >
+          <Display size={26}>Do not pay yet</Display>
+          <Text style={{ fontFamily: F.body, fontSize: 14, color: T.ink, lineHeight: 20 }}>
+            We are confirming the delivery fee with our delivery riders. We will message you
+            the total on WhatsApp before you pay.
+          </Text>
+        </View>
+      )}
+
       {!isParcel && order.status === "pending" && !order.payable && (
         <View
           style={{
@@ -220,7 +239,7 @@ export default function Order() {
         </View>
       )}
 
-      {order.status === "pending" && order.payable && order.paymentMethod === "transfer" && account && (
+      {order.status === "pending" && order.payable && !order.feePending && order.paymentMethod === "transfer" && account && (
         <View
           style={{
             backgroundColor: T.paper,
@@ -283,7 +302,7 @@ export default function Order() {
         </View>
       )}
 
-      {order.status === "pending" && order.payable && order.paymentMethod === "card" && (
+      {order.status === "pending" && order.payable && !order.feePending && order.paymentMethod === "card" && (
         <View
           style={{
             backgroundColor: T.tint,

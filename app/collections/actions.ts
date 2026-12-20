@@ -162,6 +162,12 @@ async function order(form: FormData): Promise<BoxOrderState> {
 
   if (!result.ok) return { error: result.error };
 
+  // A hamper's delivery fee is put on by hand, so nobody is asked to pay until
+  // it is there.
+  if (box.contents.length > 0) {
+    await db().from("orders").update({ fee_pending: true }).eq("id", result.orderId);
+  }
+
   // Anything written in the changes box makes the price provisional.
   //
   // It used to need a tick as well, which put the whole thing on somebody

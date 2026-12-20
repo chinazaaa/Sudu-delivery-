@@ -497,6 +497,8 @@ export type OrderView = {
   /** Whether this run can still take money. False once the shopping has
    *  started, and then asking for a transfer is asking for a refund. */
   payable: boolean;
+  /** A hamper whose delivery fee has not been put on yet: no payment asked. */
+  feePending?: boolean;
   total: number;
   food: number;
   fee: number;
@@ -792,6 +794,7 @@ export const api = {
         status: string;
         stage: string;
         payable: boolean;
+        feePending?: boolean;
         total: number;
         items: number;
         run: string;

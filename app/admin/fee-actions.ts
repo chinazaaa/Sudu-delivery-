@@ -22,7 +22,7 @@ export async function setDeliveryFee(form: FormData): Promise<void> {
   const fee = Math.round(Number(String(form.get("fee") ?? "").replace(/[^\d.]/g, "")));
   if (!id || !Number.isFinite(fee) || fee < 0) redirect(back);
 
-  const { error } = await db().from("orders").update({ fee }).eq("id", id);
+  const { error } = await db().from("orders").update({ fee, fee_pending: false }).eq("id", id);
   if (error) throw new Error(`Could not set the fee: ${error.message}`);
 
   await retotal(id, "Delivery fee set");

@@ -701,7 +701,7 @@ export default function OccasionBoxes({
             <div className="grid gap-2 sm:grid-cols-2">
               {(
                 [
-                  ["transfer", "Bank transfer", "Account details next, with a four-digit number for the narration."],
+                  ["transfer", "Bank transfer", box.contents.length > 0 ? "We confirm the delivery fee first, then message you the account details." : "Account details next, with a four-digit number for the narration."],
                   ["card", "Card", "We send the link to your WhatsApp after you order."],
                 ] as const
               )

@@ -34,6 +34,8 @@ export async function GET(
       // details off "pending" alone, so it went on asking for a transfer
       // into a run that had already been shopped for and delivered.
       payable: takesMoney(order.batch),
+      // A hamper whose delivery fee is not on yet: the app asks for no money.
+      feePending: Boolean((order as { fee_pending?: boolean }).fee_pending),
       total: order.total,
       food: order.subtotal_food,
       fee: order.fee,

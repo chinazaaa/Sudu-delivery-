@@ -106,6 +106,8 @@ export default async function OrderPage({
   // page must not show a total or ask for money. It sends them to the board
   // instead, which is where the thing they are waiting on is happening.
   const waitingOnGroup = await openGroupFor(order.id);
+  // A hamper, whose delivery fee has not been put on yet.
+  const feePending = Boolean((order as { fee_pending?: boolean }).fee_pending);
   // Only a parcel has any, and asking for a parcel that is not one is a
   // request that always comes back empty.
   const parcelPhotos = order.parcel_route ? await photosFor(order.id) : [];
@@ -456,7 +458,17 @@ export default async function OrderPage({
           to come after the delivery ticket, a screen down, and somebody who does
           not scroll concluded there were no payment details at all. */}
       {/* Paying comes first while it is unpaid, and drops away once it is not. */}
-      {!paid && !waitingOnGroup && !over && !expired && (
+      {!paid && feePending && !over && (
+        <section className="card space-y-2">
+          <h2 className="text-lg font-extrabold">Do not pay yet</h2>
+          <p className="text-sm">
+            We are confirming the delivery fee with our delivery riders. We will message
+            you the total on WhatsApp, and this page updates, before you pay.
+          </p>
+        </section>
+      )}
+
+      {!paid && !feePending && !waitingOnGroup && !over && !expired && (
         <section className="card space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-extrabold">Pay {naira(order.total)}</h2>

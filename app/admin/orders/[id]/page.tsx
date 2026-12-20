@@ -415,9 +415,13 @@ async function orderPage(id: string, said: string) {
       </div>
 
       {/* The delivery fee, put on by hand once the address is known. */}
-      <details className="card mb-3 p-3.5">
+      <details
+        className="card mb-3 p-3.5"
+        open={Boolean((order as { fee_pending?: boolean }).fee_pending)}
+      >
         <summary className="cursor-pointer text-sm font-bold">
-          Delivery fee · {naira(order.fee)}
+          Delivery fee ·{" "}
+          {(order as { fee_pending?: boolean }).fee_pending ? "not set yet" : naira(order.fee)}
         </summary>
         <form action={setDeliveryFee} className="mt-3 flex items-end gap-2">
           <input type="hidden" name="order_id" value={order.id} />

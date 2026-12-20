@@ -159,6 +159,12 @@ export async function POST(request: Request): Promise<NextResponse> {
 
       if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
 
+      // A hamper's delivery fee is put on by hand, so nobody is asked to pay
+      // until it is there.
+      if (box!.contents.length > 0) {
+        await db().from("orders").update({ fee_pending: true }).eq("id", result.orderId);
+      }
+
       // A change written down is a price not yet agreed, whichever door the
       // order came through. No tick to forget.
       if (String(body.customerNote ?? "").trim() !== "") {
