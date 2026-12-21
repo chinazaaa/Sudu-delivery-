@@ -99,7 +99,19 @@ export default async function ProductPage({
 
   const place = menu.find((m) => m.items.some((i) => isIt(i, itemId)));
   const item = place?.items.find((i) => isIt(i, itemId));
-  if (!place || !item) notFound();
+  if (!place || !item) {
+    // A dish that has been taken off the menu still has a link out there, and
+    // its address starts with its kitchen's. Send it to the kitchen rather than
+    // to a dead end, so what the link earned goes somewhere that still sells.
+    if (!/^[0-9a-f]{8}-/.test(itemId)) {
+      const shop = menu
+        .map((one) => one.restaurant.href)
+        .filter((slug) => !/^[0-9a-f]{8}-/.test(slug) && itemId.startsWith(`${slug}-`))
+        .sort((a, b) => b.length - a.length)[0];
+      if (shop) permanentRedirect(`/r/${shop}`);
+    }
+    notFound();
+  }
 
   /*
    * One page, one address.
